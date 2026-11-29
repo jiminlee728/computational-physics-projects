@@ -1,0 +1,212 @@
+[
+ {
+  "name": "free_split_vs_exact",
+  "category": "analytic_comparison",
+  "metric": "max L2 |psi_split - psi_exact| (free, t <= 80)",
+  "measured": 1.0382794416983073e-11,
+  "threshold": 1e-09,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "free_cn_vs_discrete_dispersion",
+  "category": "algorithm_crosscheck",
+  "metric": "max L2 |psi_CN - exact CN evolution of the 3-point Laplacian| (free, dx = 0.1)",
+  "measured": 5.209873786427064e-13,
+  "threshold": 1e-08,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "normalization_split",
+  "category": "normalization",
+  "metric": "max |N - 1| split-operator, real potential",
+  "measured": 2.7746693831431912e-12,
+  "threshold": 1e-10,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "normalization_cn",
+  "category": "normalization",
+  "metric": "max |N - 1| Crank-Nicolson",
+  "measured": 3.745892485085278e-13,
+  "threshold": 1e-10,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "energy_free_split",
+  "category": "energy_conservation",
+  "metric": "relative |<H> - E_exact| (free)",
+  "measured": 5.488330096905601e-15,
+  "threshold": 1e-10,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "energy_cn_discrete",
+  "category": "energy_conservation",
+  "metric": "relative drift of the discrete CN energy",
+  "measured": 5.891774173545264e-16,
+  "threshold": 1e-10,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "energy_split_with_barrier",
+  "category": "energy_conservation",
+  "metric": "relative <H> drift with barrier (Strang)",
+  "measured": 2.595113278458629e-07,
+  "threshold": 0.001,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "current_consistency",
+  "category": "conservation",
+  "metric": "max |T_flux - T_region| over the single-barrier sweep",
+  "measured": 2.9843070901369728e-05,
+  "threshold": 0.001,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "probability_balance",
+  "category": "conservation",
+  "metric": "max |T + R + remaining - 1| over the sweep",
+  "measured": 1.085220802110598e-11,
+  "threshold": 0.001,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "momentum_vs_position_T",
+  "category": "conservation",
+  "metric": "|T(k>0 weight) - T(x>0 weight)| after scattering",
+  "measured": 1.8423040870629848e-12,
+  "threshold": 0.001,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "packet_equals_bandwidth_average",
+  "category": "analytic_comparison",
+  "metric": "max |T_packet - int |phi(k)|^2 T(k) dk| (sampled barrier)",
+  "measured": 0.0012183104441766401,
+  "threshold": 0.002,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "resonance_narrowband_limit",
+  "category": "analytic_comparison",
+  "metric": "|T_packet - bandwidth average| for sigma = 80 at E2",
+  "measured": 0.00015846707217648248,
+  "threshold": 0.003,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "bandwidth_monotone_approach",
+  "category": "metamorphic",
+  "metric": "packet T increases with packet width at resonance",
+  "measured": 0.10202968457722275,
+  "threshold": 0.0,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "resonance_lifetime",
+  "category": "analytic_comparison",
+  "metric": "|Gamma_fit / Gamma_FWHM - 1|",
+  "measured": 0.0030126838808296474,
+  "threshold": 0.1,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "independent_solvers_T",
+  "category": "algorithm_crosscheck",
+  "metric": "|T_split - T_CN| on the finest grid",
+  "measured": 3.4040235224352955e-05,
+  "threshold": 0.005,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "split_dt_order",
+  "category": "convergence",
+  "metric": "observed temporal order (split)",
+  "measured": 0.08962560435119205,
+  "threshold": 0.2,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "cn_dt_order",
+  "category": "convergence",
+  "metric": "observed temporal order (CN)",
+  "measured": 0.001654172903069906,
+  "threshold": 0.2,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "cn_dx_order",
+  "category": "convergence",
+  "metric": "observed spatial order (CN)",
+  "measured": 0.014188343626207356,
+  "threshold": 0.2,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "smooth_vs_sharp_spatial",
+  "category": "convergence",
+  "metric": "finest-grid error ratio smooth/sharp barrier",
+  "measured": 4.591296442121398e-08,
+  "threshold": 0.1,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "spectral_convergence_smooth",
+  "category": "convergence",
+  "metric": "L2 error at dx = 0.1, smooth barrier, same dt",
+  "measured": 1.27386673571979e-10,
+  "threshold": 1e-08,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "absorber_reflection",
+  "category": "boundary_conditions",
+  "metric": "max left-moving probability returned by the absorber",
+  "measured": 1.4932536239563573e-17,
+  "threshold": 1e-06,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ }
+]

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wavepacket tunneling lab</title>
+<style>
+  :root { --ink:#1d2330; --muted:#5a6478; --line:#d9dde5; --a:#1f4e79; --b:#c0504d; --c:#4f8a3c; }
+  body { margin:0; font:14px/1.45 -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:#f6f7f9; }
+  main { max-width:1100px; margin:0 auto; padding:14px; }
+  h1 { font-size:19px; margin:4px 0 4px; } p.note { color:var(--muted); margin:0 0 10px; font-size:13px; }
+  .grid { display:grid; grid-template-columns: 300px 1fr; gap:14px; }
+  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:8px; padding:12px; }
+  label { display:block; font-size:12.5px; margin-top:8px; } input[type=range] { width:100%; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px; }
+  button { font:inherit; padding:7px 14px; border:0; border-radius:6px; background:var(--a); color:#fff; cursor:pointer; }
+  button.alt { background:#e6e9ef; color:var(--ink); }
+  canvas { width:100%; height:auto; display:block; border-top:1px solid var(--line); margin-top:6px; }
+  table { border-collapse:collapse; font-size:13px; width:100%; } td { padding:3px 4px; border-bottom:1px solid #eef0f4; }
+  td.v { text-align:right; font-variant-numeric: tabular-nums; }
+  .cap { font-size:12px; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Wavepacket tunneling and resonant transmission</h1>
+<p class="note">Everything on this page is computed live in your browser: a Strang split-operator simulation
+(N = 4096, dx = 0.1, dt = 0.01, absorbing boundaries) and transfer-matrix T(E). Units: hbar = m = 1.
+Very narrow resonances (Gamma below about 0.01) need wider packets and longer runs than this page allows; see the notebook.</p>
+<div class="grid">
+  <div class="panel">
+    <label>Barrier type
+      <select id="type"><option value="single">single</option><option value="double" selected>double</option></select></label>
+    <label>Barrier height V0 = <span id="vh"></span><input id="height" type="range" min="0.2" max="3" step="0.1" value="2"></label>
+    <label>Barrier width a = <span id="vw"></span><input id="width" type="range" min="0.2" max="2" step="0.1" value="0.8"></label>
+    <label>Barrier separation w = <span id="vs"></span><input id="separation" type="range" min="1" max="10" step="0.1" value="6"></label>
+    <label>Initial momentum k0 = <span id="vk"></span><input id="k0" type="range" min="0.4" max="2.4" step="0.005" value="0.885"></label>
+    <label>Packet width sigma = <span id="vsg"></span><input id="sigma" type="range" min="2" max="10" step="0.5" value="8"></label>
+    <label>Evolution time t = <span id="vt"></span><input id="tmax" type="range" min="10" max="300" step="5" value="160"></label>
+    <div class="row"><button id="run">Run simulation</button><button class="alt" id="stop">Stop</button>
+      <select id="view"><option value="dens">|psi|^2</option><option value="re">Re psi, Im psi</option></select></div>
+    <table style="margin-top:12px">
+      <tr><td>E0 = k0^2/2</td><td class="v" id="oE"></td></tr>
+      <tr><td>monochromatic T(E0)</td><td class="v" id="oT"></td></tr>
+      <tr><td>bandwidth average of T</td><td class="v" id="oA"></td></tr>
+      <tr><td>packet: P(right) + absorbed right</td><td class="v" id="oP"></td></tr>
+      <tr><td>packet: P(between barriers)</td><td class="v" id="oW"></td></tr>
+      <tr><td>time</td><td class="v" id="oTime"></td></tr>
+    </table>
+    <p class="cap">The packet value approaches the bandwidth average, not T(E0), once all transmitted probability
+    has left the barrier region. Compare them for a wide and a narrow packet at a resonance.</p>
+  </div>
+  <div class="panel">
+    <div class="cap">Position space (barrier in grey, scaled). Dashed lines: absorber start.</div>
+    <canvas id="cx" width="900" height="260"></canvas>
+    <div class="cap">Momentum space |phi(k)|^2: reflection moves weight from +k to -k.</div>
+    <canvas id="ck" width="900" height="180"></canvas>
+    <div class="cap">Stationary T(E) (transfer matrix, live) and the packet's energy distribution (shaded).</div>
+    <canvas id="ce" width="900" height="200"></canvas>
+  </div>
+</div>
+</main>
+<script>
+/*__LAB_CORE__*/
+</script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const N = 4096, DX = 0.1, DT = 0.01, CAP_START = 160, CAP_ETA = 0.001;
+const g = grid(N, DX);
+let running = false, psi = null, step = null, v = null, t = 0, absorbedR = 0, wRight = null;
+
+function params() {
+  return { type: $("type").value, height: +$("height").value, width: +$("width").value,
+           separation: +$("separation").value, k0: +$("k0").value, sigma: +$("sigma").value, tmax: +$("tmax").value };
+}
+function setLabels() {
+  const p = params();
+  $("vh").textContent = p.height; $("vw").textContent = p.width; $("vs").textContent = p.separation;
+  $("vk").textContent = p.k0.toFixed(3); $("vsg").textContent = p.sigma; $("vt").textContent = p.tmax;
+  $("separation").disabled = p.type === "single";
+  const { edges, heights } = edgesOf(p);
+  $("oE").textContent = (p.k0 * p.k0 / 2).toFixed(4);
+  $("oT").textContent = transmission(p.k0 * p.k0 / 2, edges, heights).toFixed(4);
+  $("oA").textContent = packetAverage(p.k0, p.sigma, edges, heights).toFixed(4);
+  drawTE(p);
+  if (!running) drawState(p);
+}
+
+function axes(ctx, w, h, x0, x1, y0, y1, xl) {
+  ctx.clearRect(0, 0, w, h); ctx.strokeStyle = "#c9ced8"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(40, h - 22); ctx.lineTo(w - 8, h - 22); ctx.moveTo(40, 8); ctx.lineTo(40, h - 22); ctx.stroke();
+  ctx.fillStyle = "#5a6478"; ctx.font = "11px sans-serif";
+  ctx.fillText(x0.toFixed(1), 40, h - 8); ctx.fillText(x1.toFixed(1), w - 40, h - 8); ctx.fillText(xl, w / 2, h - 8);
+  ctx.fillText(y1.toPrecision(2), 2, 14);
+  return { X: (x) => 40 + (x - x0) / (x1 - x0) * (w - 48), Y: (y) => h - 22 - (y - y0) / (y1 - y0) * (h - 30) };
+}
+function line(ctx, xs, ys, m, color, dash) {
+  ctx.strokeStyle = color; ctx.setLineDash(dash || []); ctx.lineWidth = 1.4; ctx.beginPath();
+  xs.forEach((x, i) => (i ? ctx.lineTo(m.X(x), m.Y(ys[i])) : ctx.moveTo(m.X(x), m.Y(ys[i])))); ctx.stroke(); ctx.setLineDash([]);
+}
+
+function drawState(p) {
+  const cv = $("cx"), ctx = cv.getContext("2d");
+  const st = psi || gaussian(g, startX(p), p.sigma, p.k0), vv = v || potential(g, p);
+  const lo = -110, hi = 110, xs = [], d = [], re = [], im = [], vs = [];
+  for (let j = 0; j < N; j++) if (g.x[j] > lo && g.x[j] < hi) {
+    xs.push(g.x[j]); d.push(st.re[j] ** 2 + st.im[j] ** 2); re.push(st.re[j]); im.push(st.im[j]); vs.push(vv[j]);
+  }
+  const view = $("view").value, ymax = view === "dens" ? Math.max(0.12 / p.sigma * 2, ...d) : Math.max(...re.map(Math.abs), 0.1);
+  const m = axes(ctx, cv.width, cv.height, lo, hi, view === "dens" ? 0 : -ymax, ymax, "x");
+  ctx.fillStyle = "#e3e6ec"; const vmax = Math.max(p.height, 1e-9);
+  xs.forEach((x, i) => { if (vs[i] > 0) ctx.fillRect(m.X(x) - 1, m.Y(vs[i] / vmax * ymax * 0.9), 3, m.Y(view === "dens" ? 0 : -ymax) - m.Y(vs[i] / vmax * ymax * 0.9)); });
+  ctx.strokeStyle = "#9aa3b2"; ctx.setLineDash([4, 4]);
+  [-CAP_START, CAP_START].forEach((x) => { ctx.beginPath(); ctx.moveTo(m.X(x), 8); ctx.lineTo(m.X(x), cv.height - 22); ctx.stroke(); });
+  ctx.setLineDash([]);
+  if (view === "dens") line(ctx, xs, d, m, "#1f4e79");
+  else { line(ctx, xs, re, m, "#1f4e79"); line(ctx, xs, im, m, "#c0504d"); }
+  drawK(st);
+}
+
+function drawK(st) {
+  const re = Float64Array.from(st.re), im = Float64Array.from(st.im);
+  fft(re, im, false);
+  const ks = [], pk = [];
+  for (let j = 0; j < N; j++) { const kk = g.k[j]; if (Math.abs(kk) < 3) { ks.push(kk); pk.push(re[j] ** 2 + im[j] ** 2); } }
+  const order = ks.map((_, i) => i).sort((a, b) => ks[a] - ks[b]);
+  const cv = $("ck"), ctx = cv.getContext("2d"), mx = Math.max(...pk, 1e-12);
+  const m = axes(ctx, cv.width, cv.height, -3, 3, 0, mx, "k");
+  line(ctx, order.map((i) => ks[i]), order.map((i) => pk[i]), m, "#4f8a3c");
+}
+
+function drawTE(p) {
+  const { edges, heights } = edgesOf(p), cv = $("ce"), ctx = cv.getContext("2d");
+  const emax = Math.max(2 * p.height, 3), es = [], ts = [];
+  for (let i = 1; i <= 900; i++) { const e = emax * i / 900; es.push(e); ts.push(transmission(e, edges, heights)); }
+  const m = axes(ctx, cv.width, cv.height, 0, emax, 0, 1.05, "E");
+  const sk = 1 / (2 * p.sigma), e0 = p.k0 * p.k0 / 2, se = p.k0 * sk;
+  ctx.fillStyle = "rgba(192,80,77,0.15)";
+  for (let i = 0; i < es.length; i++) {
+    const wgt = Math.exp(-((es[i] - e0) ** 2) / (2 * se * se));
+    ctx.fillRect(m.X(es[i]), m.Y(wgt), 1.2, m.Y(0) - m.Y(wgt));
+  }
+  line(ctx, es, ts, m, "#1f4e79");
+  ctx.strokeStyle = "#c0504d"; ctx.beginPath(); ctx.moveTo(m.X(e0), 8); ctx.lineTo(m.X(e0), cv.height - 22); ctx.stroke();
+}
+
+function startX(p) {
+  const outer = p.type === "single" ? p.width / 2 : p.separation / 2 + p.width;
+  return -(outer + 4 * p.sigma + 2);
+}
+
+function run() {
+  const p = params();
+  v = potential(g, p); psi = gaussian(g, startX(p), p.sigma, p.k0); t = 0; absorbedR = 0;
+  step = makeStepper(g, v, DT, CAP_START, CAP_ETA);
+  wRight = new Float64Array(N);
+  for (let j = 0; j < N; j++) wRight[j] = g.x[j] > CAP_START ? CAP_ETA * (g.x[j] - CAP_START) ** 2 : 0;
+  const outer = p.type === "single" ? p.width / 2 : p.separation / 2 + p.width;
+  const jCap = g.x.findIndex((x) => x > CAP_START);
+  running = true;
+  function frame() {
+    if (!running) return;
+    for (let s = 0; s < 40 && t < p.tmax; s++) {
+      let rate = 0;
+      for (let j = jCap; j < N; j++) rate += wRight[j] * (psi.re[j] ** 2 + psi.im[j] ** 2);
+      absorbedR += 2 * rate * DX * DT;
+      step(psi); t += DT;
+    }
+    const pr = regionProb(g, psi, outer + 1, 1e9) + absorbedR;
+    const pw = p.type === "double" ? regionProb(g, psi, -p.separation / 2, p.separation / 2) : regionProb(g, psi, -p.width / 2, p.width / 2);
+    $("oP").textContent = pr.toFixed(4); $("oW").textContent = pw.toExponential(2); $("oTime").textContent = t.toFixed(1);
+    drawState(p);
+    if (t < p.tmax) requestAnimationFrame(frame); else running = false;
+  }
+  requestAnimationFrame(frame);
+}
+
+["type", "height", "width", "separation", "k0", "sigma", "tmax"].forEach((id) => $(id).addEventListener("input", () => { running = false; psi = null; v = null; setLabels(); }));
+$("view").addEventListener("change", () => drawState(params()));
+$("run").addEventListener("click", run);
+$("stop").addEventListener("click", () => { running = false; });
+setLabels();
+</script>
+</body>
+</html>

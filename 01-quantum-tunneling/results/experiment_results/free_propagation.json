@@ -1,0 +1,26 @@
+{
+ "python": "3.12.16",
+ "numpy": "2.5.5",
+ "created": "2026-11-28T09:17:54",
+ "units": "hbar = m = 1; lengths in l0, energies in hbar^2/(m l0^2), times in m l0^2/hbar",
+ "config": {
+  "n": 4096,
+  "length": 409.6,
+  "x0": -60.0,
+  "sigma": 4.0,
+  "k0": 1.5,
+  "dt": 0.02,
+  "t_sample": 10.0,
+  "n_samples": 8
+ },
+ "columns": [
+  "t",
+  "l2_split",
+  "l2_cn",
+  "norm_split-1",
+  "norm_cn-1",
+  "E_split",
+  "E_cn",
+  "l2_cn_vs_discrete"
+ ]
+}

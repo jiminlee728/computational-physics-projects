@@ -1,0 +1,40 @@
+{
+ "python": "3.12.16",
+ "numpy": "2.5.5",
+ "created": "2026-11-28T09:17:54",
+ "units": "hbar = m = 1; lengths in l0, energies in hbar^2/(m l0^2), times in m l0^2/hbar",
+ "config": {
+  "n": 8192,
+  "length": 819.2,
+  "x0": -60.0,
+  "sigma": 10.0,
+  "k0": 1.3,
+  "dt": 0.01,
+  "t_snapshot": 5.0,
+  "n_snapshots": 24,
+  "snapshot_indices": [
+   0,
+   8,
+   12,
+   24
+  ],
+  "carpet_stride": 8,
+  "cap_start": 300.0,
+  "cap_strength": 0.001,
+  "t_end_flux": 300.0,
+  "x_det": 30.0
+ },
+ "barrier": {
+  "height": 1.0,
+  "width": 1.0
+ },
+ "T_position_final": 0.6029655885735858,
+ "T_momentum_final": 0.6029655885754281,
+ "T_flux": 0.6029490794267414,
+ "T_region": 0.6029651705566323,
+ "R_region": 0.3970341403701222,
+ "T_stationary_E0": 0.6040675547770964,
+ "T_bandwidth_average": 0.6035986068927085,
+ "energy_rel_drift": 2.595113278458629e-07,
+ "norm_drift": 2.7746693831431912e-12
+}

@@ -1,0 +1,12 @@
+{
+ "effective_potentials.png": "Where are circular orbits possible, which are stable, and where is the photon sphere?",
+ "orbit_stability.png": "Do perturbed circular orbits oscillate or run away, and at the predicted rates?",
+ "precessing_orbit.png": "How does a relativistic bound orbit differ from the Newtonian ellipse with the same turning points?",
+ "precession.png": "How large is the periapsis advance, and how fast does it approach 6 pi M/p?",
+ "deflection.png": "How does the bending angle depend on the impact parameter from weak to strong field?",
+ "strong_deflection.png": "How does the bending diverge as b approaches the critical impact parameter?",
+ "ray_paths.png": "What do light rays look like near the photon sphere, and which are captured?",
+ "lensing_image.png": "What does a point mass do to the image of a background pattern?",
+ "infall.png": "What happens to a radially falling particle at r = 2M in different coordinates?",
+ "convergence.png": "Are the integrators converging at their design order, and are the invariants conserved?"
+}

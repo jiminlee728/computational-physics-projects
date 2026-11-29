@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSH chain topology lab</title>
+<style>
+  :root { --ink:#1d2330; --muted:#5a6478; --line:#d9dde5; --a:#1f4e79; --b:#c0504d; --c:#4f8a3c; }
+  body { margin:0; font:14px/1.45 -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:#f6f7f9; }
+  main { max-width:1150px; margin:0 auto; padding:14px; }
+  h1 { font-size:19px; margin:4px 0; } p.note { color:var(--muted); margin:0 0 10px; font-size:13px; }
+  .grid { display:grid; grid-template-columns: 300px 1fr; gap:14px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:8px; padding:12px; }
+  .plots { display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+  @media (max-width: 620px) { .plots { grid-template-columns: 1fr; } }
+  label { display:block; font-size:12.5px; margin-top:8px; } input[type=range] { width:100%; }
+  select { font:inherit; }
+  canvas { width:100%; height:auto; display:block; }
+  table { border-collapse:collapse; font-size:13px; width:100%; margin-top:10px; } td { padding:3px 4px; border-bottom:1px solid #eef0f4; }
+  td.v { text-align:right; font-variant-numeric: tabular-nums; }
+  .cap { font-size:12px; color:var(--muted); margin:2px 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>Su-Schrieffer-Heeger chain: winding number, Zak phase and edge states</h1>
+<p class="note">Everything here is computed live in your browser: exact diagonalization of the chain (Jacobi method),
+winding number by phase accumulation, Zak phase as a Wilson loop with a random gauge, and the real-space winding
+number of the open chain. Energies in units of the clean intercell hopping w.</p>
+<div class="grid">
+  <div class="panel">
+    <label>intracell hopping v = <span id="lv"></span><input id="v" type="range" min="0" max="2" step="0.01" value="0.5"></label>
+    <label>intercell hopping w = <span id="lw"></span><input id="w" type="range" min="0" max="2" step="0.01" value="1"></label>
+    <label>cells N = <span id="ln"></span><input id="n" type="range" min="4" max="60" step="1" value="30"></label>
+    <label>boundary <select id="bc"><option value="open">open</option><option value="pbc">periodic</option></select></label>
+    <label>disorder <select id="dis"><option value="none">none</option><option value="hop">random hoppings (keeps chiral symmetry)</option>
+      <option value="onsite">random on-site energies (breaks it)</option></select></label>
+    <label>disorder width W = <span id="lW"></span><input id="W" type="range" min="0" max="3" step="0.05" value="0.6"></label>
+    <label>realization seed <input id="seed" type="number" value="1" min="1" style="width:70px"></label>
+    <label>B position inside the cell (Zak phase convention) d = <span id="ld"></span><input id="d" type="range" min="0" max="1" step="0.05" value="0"></label>
+    <label>eigenstate shown: <span id="lst"></span><input id="st" type="range" min="0" max="119" step="1" value="29"></label>
+    <table>
+      <tr><td>bulk gap 2|v - w|</td><td class="v" id="oGap"></td></tr>
+      <tr><td>winding number (clean bulk)</td><td class="v" id="oNu"></td></tr>
+      <tr><td>Zak phase / pi (convention d)</td><td class="v" id="oZak"></td></tr>
+      <tr><td>real-space winding (open chain)</td><td class="v" id="oRs"></td></tr>
+      <tr><td>two smallest |E|</td><td class="v" id="oEmin"></td></tr>
+      <tr><td>predicted splitting (clean)</td><td class="v" id="oSplit"></td></tr>
+      <tr><td>shown state: E, weight on A</td><td class="v" id="oState"></td></tr>
+      <tr><td>max |E_i + E_(2N-1-i)|</td><td class="v" id="oSym"></td></tr>
+    </table>
+    <p class="cap">Try: v &lt; w versus v &gt; w with open boundaries; then switch to periodic. Add hopping disorder, then on-site
+    disorder of the same width, and watch the two states nearest zero.</p>
+  </div>
+  <div class="panel">
+    <div class="plots">
+      <div><div class="cap">Bloch bands E(k) of the clean chain (v, w)</div><canvas id="cb" width="520" height="260"></canvas></div>
+      <div><div class="cap">d(k) = (v + w cos k, w sin k): does it enclose the origin?</div><canvas id="cd" width="520" height="260"></canvas></div>
+      <div><div class="cap">Spectrum of the finite chain (shown state in red)</div><canvas id="cs" width="520" height="260"></canvas></div>
+      <div><div class="cap">|psi|^2 of the shown state: A sites (blue, up), B sites (red, down)</div><canvas id="cp" width="520" height="260"></canvas></div>
+    </div>
+  </div>
+</div>
+</main>
+<script>
+/*__LAB_CORE__*/
+</script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const C = { a: "#1f4e79", b: "#c0504d", c: "#4f8a3c", g: "#c9ced8", m: "#5a6478" };
+
+function frame(cv, x0, x1, y0, y1, xl) {
+  const ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H); ctx.strokeStyle = C.g; ctx.lineWidth = 1; ctx.font = "11px sans-serif"; ctx.fillStyle = C.m;
+  const X = (x) => 40 + (x - x0) / (x1 - x0) * (W - 50), Y = (y) => H - 24 - (y - y0) / (y1 - y0) * (H - 34);
+  ctx.beginPath(); ctx.moveTo(40, Y(0) < H - 24 && Y(0) > 10 ? Y(0) : H - 24); ctx.lineTo(W - 8, Y(0) < H - 24 && Y(0) > 10 ? Y(0) : H - 24);
+  ctx.moveTo(40, 10); ctx.lineTo(40, H - 24); ctx.stroke();
+  ctx.fillText(x0.toFixed(1), 40, H - 8); ctx.fillText(x1.toFixed(1), W - 32, H - 8); ctx.fillText(xl, W / 2, H - 8);
+  ctx.fillText(y1.toFixed(2), 2, 16); ctx.fillText(y0.toFixed(2), 2, H - 26);
+  return { ctx, X, Y };
+}
+
+function update() {
+  const v = +$("v").value, w = +$("w").value, n = +$("n").value, bc = $("bc").value, dis = $("dis").value,
+        Wd = +$("W").value, d = +$("d").value, seed = +$("seed").value;
+  $("lv").textContent = v.toFixed(2); $("lw").textContent = w.toFixed(2); $("ln").textContent = n;
+  $("lW").textContent = Wd.toFixed(2); $("ld").textContent = d.toFixed(2);
+  $("st").max = 2 * n - 1;
+  // bands and d(k)
+  let f = frame($("cb"), -Math.PI, Math.PI, -(v + w) - 0.1, v + w + 0.1, "k");
+  for (const sgn of [0, 1]) {
+    f.ctx.strokeStyle = C.a; f.ctx.lineWidth = 1.6; f.ctx.beginPath();
+    for (let i = 0; i <= 300; i++) { const k = -Math.PI + 2 * Math.PI * i / 300, e = bands(k, v, w)[sgn];
+      i ? f.ctx.lineTo(f.X(k), f.Y(e)) : f.ctx.moveTo(f.X(k), f.Y(e)); }
+    f.ctx.stroke();
+  }
+  const R = Math.max(v + w, 0.5) * 1.1;
+  f = frame($("cd"), -R, R, -R * 0.5, R * 0.5, "d_x");
+  f.ctx.strokeStyle = C.a; f.ctx.lineWidth = 1.6; f.ctx.beginPath();
+  const sx = (x) => $("cd").width / 2 + x / R * ($("cd").height / 2 - 14), sy = (y) => $("cd").height / 2 - 6 - y / R * ($("cd").height / 2 - 14);
+  for (let i = 0; i <= 200; i++) { const k = -Math.PI + 2 * Math.PI * i / 200;
+    i ? f.ctx.lineTo(sx(v + w * Math.cos(k)), sy(w * Math.sin(k))) : f.ctx.moveTo(sx(v + w * Math.cos(k)), sy(w * Math.sin(k))); }
+  f.ctx.stroke(); f.ctx.fillStyle = C.b; f.ctx.beginPath(); f.ctx.arc(sx(0), sy(0), 4, 0, 7); f.ctx.fill();
+  // finite chain
+  const r = rng(seed), vs = [], ws = [];
+  let eps = null;
+  for (let i = 0; i < n; i++) { vs.push(v + (dis === "hop" ? Wd * r() : 0)); ws.push(w + (dis === "hop" ? Wd * r() : 0)); }
+  if (dis === "onsite") { eps = []; for (let i = 0; i < 2 * n; i++) eps.push(Wd * r()); }
+  const pbc = bc === "pbc", dec = eigh(hamiltonian(vs, pbc ? ws : ws.slice(0, n - 1), eps, pbc));
+  const E = dec.values, st = Math.min(+$("st").value, 2 * n - 1);
+  $("lst").textContent = st;
+  const emax = Math.max(...E.map(Math.abs)) * 1.05 + 1e-9;
+  f = frame($("cs"), 0, 2 * n - 1, -emax, emax, "index");
+  E.forEach((e, i) => { f.ctx.fillStyle = i === st ? C.b : C.a; f.ctx.beginPath(); f.ctx.arc(f.X(i), f.Y(e), i === st ? 4 : 2.5, 0, 7); f.ctx.fill(); });
+  const u = dec.vectors[st];
+  let pa = 0, pmax = 0;
+  for (let j = 0; j < 2 * n; j++) { pmax = Math.max(pmax, u[j] * u[j]); if (j % 2 === 0) pa += u[j] * u[j]; }
+  f = frame($("cp"), -0.5, n - 0.5, -pmax * 1.05, pmax * 1.05, "cell");
+  const bw = Math.max(1, (f.X(1) - f.X(0)) * 0.7);
+  for (let c = 0; c < n; c++) {
+    const a2 = u[2 * c] ** 2, b2 = u[2 * c + 1] ** 2;
+    f.ctx.fillStyle = C.a; f.ctx.fillRect(f.X(c) - bw / 2, f.Y(a2), bw, f.Y(0) - f.Y(a2));
+    f.ctx.fillStyle = C.b; f.ctx.fillRect(f.X(c) - bw / 2, f.Y(0), bw, f.Y(-b2) - f.Y(0));
+  }
+  // readouts
+  const sorted = E.map(Math.abs).sort((a, b) => a - b);
+  let asym = 0; for (let i = 0; i < E.length; i++) asym = Math.max(asym, Math.abs(E[i] + E[E.length - 1 - i]));
+  $("oGap").textContent = (2 * Math.abs(v - w)).toFixed(3);
+  $("oNu").textContent = Math.abs(v - w) < 1e-9 ? "undefined (gapless)" : Math.round(winding(v, w)).toString();
+  $("oZak").textContent = Math.abs(v - w) < 1e-9 ? "undefined" : (zak(v, w, d) / Math.PI).toFixed(4);
+  $("oRs").textContent = pbc ? "open chain only" : realSpaceWinding(dec, n).toFixed(4);
+  $("oEmin").textContent = sorted[0].toExponential(2) + ", " + sorted[1].toExponential(2);
+  $("oSplit").textContent = v < w && w > 0 ? ((w * w - v * v) / w * Math.pow(v / w, n)).toExponential(2) : "no edge modes";
+  $("oState").textContent = E[st].toExponential(2) + ", " + pa.toFixed(3);
+  $("oSym").textContent = asym.toExponential(1);
+}
+
+["v", "w", "n", "bc", "dis", "W", "seed", "d", "st"].forEach((id) => $(id).addEventListener("input", update));
+update();
+</script>
+</body>
+</html>
