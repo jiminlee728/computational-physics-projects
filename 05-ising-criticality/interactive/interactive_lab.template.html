@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ising model laboratory (Project 05)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; color: #1d2228; background: #fafafa; }
+  header, main { max-width: 1120px; margin: 0 auto; padding: 0 18px; }
+  header h1 { font-size: 20px; margin: 18px 0 4px; font-weight: 600; }
+  header p { margin: 0 0 12px; color: #4a525c; max-width: 860px; }
+  .grid { display: grid; grid-template-columns: 300px 1fr; gap: 18px; }
+  .panel { background: #fff; border: 1px solid #e1e4e8; border-radius: 6px; padding: 12px 14px; }
+  label { display: block; margin: 9px 0 2px; font-size: 13px; color: #333; }
+  input[type=range], select { width: 100%; }
+  .val { float: right; font-variant-numeric: tabular-nums; color: #555; }
+  button { margin: 10px 6px 0 0; padding: 4px 12px; }
+  canvas { display: block; image-rendering: pixelated; background: #ddd; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 13px; }
+  td { padding: 3px 6px; border-bottom: 1px solid #f0f0f0; }
+  td:first-child { color: #4a525c; }
+  .note { font-size: 12px; color: #6a737d; margin-top: 8px; }
+  .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+  #status { font-size: 12px; color: #8a5a00; min-height: 16px; }
+  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Ising model laboratory</h1>
+  <p>A live Monte Carlo simulation of the two-dimensional Ising model, H = -&Sigma; s<sub>i</sub>s<sub>j</sub> - h &Sigma; s<sub>i</sub>,
+  in units J = k<sub>B</sub> = 1, on a periodic lattice. Every number below is measured from the running simulation; the Onsager energy and
+  Yang magnetization are exact infinite-lattice results shown for comparison. T<sub>c</sub> = 2/ln(1+&radic;2) = 2.2692.</p>
+</header>
+<main>
+<div class="grid">
+  <div class="panel">
+    <label>Temperature T <span class="val" id="Tval"></span></label>
+    <input type="range" id="T" min="1.0" max="4.0" step="0.005" value="2.269">
+    <label>Field h <span class="val" id="hval"></span></label>
+    <input type="range" id="h" min="-1" max="1" step="0.01" value="0">
+    <label>Lattice size L</label>
+    <select id="L"><option value="64">64</option><option value="16">16</option><option value="32">32</option><option value="128">128</option><option value="256">256</option></select>
+    <label>Algorithm</label>
+    <select id="algo"><option value="metropolis">Metropolis (local)</option><option value="wolff">Wolff (cluster, h = 0 only)</option></select>
+    <label>Sweeps per frame <span class="val" id="spfval"></span></label>
+    <input type="range" id="spf" min="1" max="50" step="1" value="2">
+    <label>Coarse-graining level (majority rule, b = 2)</label>
+    <select id="blk"><option value="0">0 (original lattice)</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
+    <label>Initial configuration</label>
+    <select id="init"><option value="random">random (T = &infin; quench)</option><option value="up">all up</option><option value="down">all down</option><option value="stripes">two stripes</option></select>
+    <button id="run">Pause</button><button id="reset">Restart</button><button id="clear">Reset statistics</button>
+    <div id="status"></div>
+    <p class="note">Statistics restart whenever T, h, L or the algorithm changes; the first 200 sweeps after a change are discarded as
+      equilibration. Errors come from 32 batch means and are reliable only when the run is much longer than &tau;<sub>int</sub>.</p>
+  </div>
+  <div>
+    <div class="row">
+      <div class="panel"><canvas id="lat" width="384" height="384"></canvas><div class="note" id="blkinfo"></div></div>
+      <div class="panel" style="flex:1; min-width: 300px">
+        <table>
+          <tr><td>sweeps (measured / total)</td><td id="o_sweeps"></td></tr>
+          <tr><td>interaction energy per spin e, now</td><td id="o_e"></td></tr>
+          <tr><td>&lang;e&rang; &plusmn; error</td><td id="o_eavg"></td></tr>
+          <tr><td>Onsager e(T), L = &infin;</td><td id="o_eons"></td></tr>
+          <tr><td>magnetization m, now</td><td id="o_m"></td></tr>
+          <tr><td>&lang;|m|&rang; &plusmn; error</td><td id="o_mavg"></td></tr>
+          <tr><td>Yang M(T), L = &infin;, h = 0</td><td id="o_myang"></td></tr>
+          <tr><td>specific heat C</td><td id="o_c"></td></tr>
+          <tr><td>susceptibility &chi;' = &beta;N(&lang;m&sup2;&rang; - &lang;|m|&rang;&sup2;)</td><td id="o_chi"></td></tr>
+          <tr><td>Binder cumulant U</td><td id="o_U"></td></tr>
+          <tr><td>&tau;<sub>int</sub>(|m|), sweeps</td><td id="o_tau"></td></tr>
+          <tr><td>acceptance / spins flipped per sweep</td><td id="o_acc"></td></tr>
+          <tr><td>Wolff clusters per sweep k</td><td id="o_k"></td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:14px"><canvas id="ts" width="760" height="190"></canvas>
+      <div class="note">Time series of e (blue) and |m| (red) over the last 1000 sweeps; dashed: Onsager energy and Yang magnetization.</div></div>
+  </div>
+</div>
+<div class="panel" style="margin:16px 0">
+  <b>Things to try.</b> (1) At T = 1.5 start from a random configuration with Metropolis on L = 128: domains coarsen slowly and the lattice can
+  stay in a two-stripe state for a very long time. Wolff removes it in a few sweeps. (2) At T = T<sub>c</sub> compare &tau;<sub>int</sub> of the two algorithms
+  on L = 32, 64 and 128. (3) At T = T<sub>c</sub> switch the coarse-graining level: the blocked picture looks statistically like the original. Above
+  T<sub>c</sub> it becomes noise; below it becomes uniform. (4) At T = 1.8 move h slowly from +0.3 to -0.3: the magnetization does not follow at once
+  (metastability).
+</div>
+</main>
+<script>
+/*__LAB_CORE__*/
+</script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const st = { running: true, sweeps: 0, measured: 0, since: 0, lastAcc: NaN };
+let sim = new Ising(64, 20261204);
+const stats = new Stats();
+const hist = { e: [], m: [] };
+const blkRand = mulberry32(7);
+
+function params() {
+  return { T: +$("T").value, h: +$("h").value, L: +$("L").value, algo: $("algo").value, spf: +$("spf").value, blk: +$("blk").value };
+}
+function effectiveAlgo(p) { return p.algo === "wolff" && p.h !== 0 ? "metropolis" : p.algo; }
+function fmt(x, d) { return Number.isFinite(x) ? x.toFixed(d) : "n/a"; }
+
+function restartStats() {
+  stats.reset(); st.since = 0; st.measured = 0;
+  const p = params();
+  if (effectiveAlgo(p) === "wolff") sim.calibrate(1 / p.T); else sim.k = 1;
+}
+function restart() {
+  const p = params();
+  if (p.L !== sim.L) sim.resize(p.L);
+  sim.init($("init").value);
+  hist.e = []; hist.m = []; st.sweeps = 0;
+  restartStats();
+}
+function step(n) {
+  const p = params(), beta = 1 / p.T, algo = effectiveAlgo(p);
+  for (let i = 0; i < n; i++) {
+    st.lastAcc = algo === "wolff" ? sim.wolffSweep(beta) : sim.metropolisSweep(beta, p.h);
+    const [E, M] = sim.measure();
+    st.sweeps++; st.since++;
+    hist.e.push(E / sim.N); hist.m.push(Math.abs(M) / sim.N);
+    if (hist.e.length > 1000) { hist.e.shift(); hist.m.shift(); }
+    if (algo === "wolff" && st.since === 100) sim.calibrate(beta);  // re-measure k once equilibrated
+    if (st.since > 200) { stats.add(E, M, sim.N); st.measured++; }  // E: interaction energy (measure() has no field term)
+  }
+}
+
+function drawLattice(p) {
+  const cv = $("lat"), ctx = cv.getContext("2d");
+  const [arr, n] = blockSpins(sim.s, sim.L, p.blk, blkRand);
+  const img = ctx.createImageData ? ctx.createImageData(n, n) : null;
+  if (img && img.data) {
+    for (let i = 0; i < n * n; i++) {
+      const v = arr[i] > 0 ? 245 : 25;
+      img.data[4 * i] = v; img.data[4 * i + 1] = v; img.data[4 * i + 2] = v; img.data[4 * i + 3] = 255;
+    }
+    const off = document.createElement("canvas"); off.width = n; off.height = n;
+    off.getContext("2d").putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(off, 0, 0, cv.width, cv.height);
+  }
+  $("blkinfo").textContent = p.blk ? `block level ${p.blk}: ${n} x ${n} block spins from ${sim.L} x ${sim.L}` : `${sim.L} x ${sim.L} spins`;
+}
+function drawSeries(p) {
+  const cv = $("ts"), ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = "#ccc"; ctx.beginPath(); ctx.moveTo(30, 5); ctx.lineTo(30, H - 15); ctx.lineTo(W, H - 15); ctx.stroke();
+  // e in [-2, 0] and |m| in [0, 1] on a common axis y in [-2, 1]
+  const y = (v) => 5 + (1 - v) / 3 * (H - 20);
+  const xs = (i) => 30 + (i / 999) * (W - 35);
+  const line = (arr, col) => { ctx.strokeStyle = col; ctx.beginPath(); arr.forEach((v, i) => (i ? ctx.lineTo(xs(i), y(v)) : ctx.moveTo(xs(i), y(v)))); ctx.stroke(); };
+  line(hist.e, "#2a6bb3"); line(hist.m, "#c0392b");
+  ctx.setLineDash && ctx.setLineDash([4, 4]);
+  const eo = onsagerEnergy(p.T), my = yangM(p.T);
+  ctx.strokeStyle = "#2a6bb3"; ctx.beginPath(); ctx.moveTo(30, y(eo)); ctx.lineTo(W, y(eo)); ctx.stroke();
+  if (p.h === 0) { ctx.strokeStyle = "#c0392b"; ctx.beginPath(); ctx.moveTo(30, y(my)); ctx.lineTo(W, y(my)); ctx.stroke(); }
+  ctx.setLineDash && ctx.setLineDash([]);
+  ctx.fillStyle = "#555"; ctx.fillText && (ctx.fillText("1", 18, y(1) + 4), ctx.fillText("0", 18, y(0) + 4), ctx.fillText("-2", 12, y(-2) + 4));
+}
+function render() {
+  const p = params(), algo = effectiveAlgo(p);
+  $("Tval").textContent = p.T.toFixed(3) + (Math.abs(p.T - TC) < 0.003 ? " (T_c)" : "");
+  $("hval").textContent = p.h.toFixed(2);
+  $("spfval").textContent = String(p.spf);
+  $("status").textContent = p.algo === "wolff" && p.h !== 0 ? "Wolff is implemented for h = 0 only: running Metropolis." :
+    st.since <= 200 ? "equilibrating (first 200 sweeps after a change are discarded)" : "";
+  const [E, M] = sim.measure();
+  const s = stats.summary(sim.N, 1 / p.T);
+  $("o_sweeps").textContent = `${st.measured} / ${st.sweeps}`;
+  $("o_e").textContent = fmt(E / sim.N, 4);
+  $("o_m").textContent = fmt(M / sim.N, 4);
+  $("o_eons").textContent = fmt(onsagerEnergy(p.T), 4);
+  $("o_myang").textContent = p.h === 0 ? fmt(yangM(p.T), 4) : "n/a (h != 0)";
+  $("o_eavg").textContent = s ? `${fmt(s.e, 4)} ± ${fmt(s.e_err, 4)}` : "n/a (collecting)";
+  $("o_mavg").textContent = s ? `${fmt(s.am, 4)} ± ${fmt(s.am_err, 4)}` : "n/a (collecting)";
+  $("o_c").textContent = s ? fmt(s.c, 3) : "n/a";
+  $("o_chi").textContent = s ? fmt(s.chi, 3) : "n/a";
+  $("o_U").textContent = s ? fmt(s.U, 4) : "n/a";
+  $("o_tau").textContent = s && Number.isFinite(s.tau_am) ? fmt(s.tau_am, 1) : "n/a (run longer)";
+  $("o_acc").textContent = fmt(st.lastAcc, 3) + (algo === "wolff" ? " (spins flipped / N)" : " (accepted / N)");
+  $("o_k").textContent = algo === "wolff" ? String(sim.k) : "n/a (Metropolis)";
+  drawLattice(p); drawSeries(p);
+}
+
+function frame() {
+  if (st.running) { step(params().spf); render(); }
+  requestAnimationFrame(frame);
+}
+for (const id of ["T", "h", "algo"]) $(id).addEventListener("input", () => { restartStats(); step(5); render(); });
+$("L").addEventListener("change", () => { restart(); step(5); render(); });
+$("init").addEventListener("change", () => { restart(); step(1); render(); });
+$("spf").addEventListener("input", () => { step(1); render(); });
+$("blk").addEventListener("change", () => render());
+$("run").addEventListener("click", () => { st.running = !st.running; $("run").textContent = st.running ? "Pause" : "Run"; });
+$("reset").addEventListener("click", () => { restart(); render(); });
+$("clear").addEventListener("click", () => { restartStats(); render(); });
+restart(); step(5); render(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

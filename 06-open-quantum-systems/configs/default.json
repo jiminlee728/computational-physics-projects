@@ -1,0 +1,19 @@
+{
+  "seed": 20261204,
+  "amplitude_damping": {"gamma1": 1.0, "omega": 5.0, "t_max": 6.0, "n_t": 121, "rk4_steps": 6000,
+                        "rho0": [[0.2, [0.3, -0.25]], [[0.3, 0.25], 0.8]]},
+  "dephasing": {"gamma1": [0.2, 0.5, 1.0], "gamma_phi": [0.0, 0.1, 0.3, 1.0], "detuning": 3.0, "t_max": 8.0, "n_t": 401,
+                "show": [0.2, 0.1]},
+  "rabi": {"t_max": 30.0, "n_t": 1501,
+           "cases": [{"Omega": 2.0, "Delta": 0.0, "gamma1": 0.0, "gamma_phi": 0.0},
+                     {"Omega": 2.0, "Delta": 1.5, "gamma1": 0.0, "gamma_phi": 0.0},
+                     {"Omega": 2.0, "Delta": 0.0, "gamma1": 0.2, "gamma_phi": 0.0},
+                     {"Omega": 2.0, "Delta": 0.0, "gamma1": 0.2, "gamma_phi": 0.15},
+                     {"Omega": 2.0, "Delta": 1.5, "gamma1": 0.2, "gamma_phi": 0.05},
+                     {"Omega": 0.3, "Delta": 0.0, "gamma1": 1.0, "gamma_phi": 0.0}]},
+  "two_qubit": {"gamma1": 1.0, "gamma_phi": 0.25, "alpha_sq": [0.2, 0.5, 0.8], "t_max": 4.0, "n_t": 801},
+  "channels": {"omega": 1.0, "drive": 0.7, "times": [0.1, 0.5, 1.0, 3.0]},
+  "non_markovian": {"regimes": [[1.0, 10.0], [1.0, 0.2]], "rho0": [[0.0, 0.0], [0.0, 1.0]], "t_max": 15.0, "n_t": 601,
+                    "tcl_steps": 60000, "divisibility_step": 0.05},
+  "numerics": {"seed": 7, "t_end": 3.0, "rk4_steps": [50, 100, 200, 400, 800]}
+}

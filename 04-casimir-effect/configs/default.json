@@ -1,0 +1,85 @@
+{
+ "seed": 0,
+ "modes": {
+  "a": 1.0,
+  "separations": [
+   0.5,
+   1.0,
+   2.0
+  ],
+  "omega_max": 40.0,
+  "fd_grids": [
+   400,
+   800,
+   1600,
+   3200
+  ],
+  "fd_modes": 5
+ },
+ "divergence": {
+  "a": 1.0,
+  "n_max": 100000,
+  "eps_max": 0.3,
+  "eps_min": 0.001,
+  "dps": 40
+ },
+ "cutoff": {
+  "a": 1.0,
+  "eps_max": 0.3,
+  "eps_min": 0.001,
+  "n_eps": 12,
+  "fit_below": 0.03,
+  "dps": 30,
+  "sharp_eps": [
+   0.002,
+   0.05
+  ],
+  "sharp_n": 400,
+  "truncation_eps": 0.01
+ },
+ "separation": {
+  "a_min": 0.3,
+  "a_max": 10.0,
+  "n_a": 9,
+  "eps_over_a": 0.05,
+  "note": "arithmetic: interface.DPS = 30 digits"
+ },
+ "methods": {
+  "a": 1.0,
+  "eps": 0.05,
+  "dps": 30,
+  "em_order": 4,
+  "em_eps": [
+   0.3,
+   0.1,
+   0.03,
+   0.01,
+   0.003
+  ]
+ },
+ "precision": {
+  "a": 1.0,
+  "eps_max": 0.3,
+  "eps_min": 1e-06,
+  "n_eps": 16,
+  "mp_eps_min": 0.0003,
+  "fit_below": 0.001,
+  "dps": 40
+ },
+ "electromagnetic": {
+  "eps_max": 0.3,
+  "eps_min": 0.003,
+  "n_eps": 10,
+  "fit_below": 0.03,
+  "eps_richardson": 0.05,
+  "a_si_min": 1e-08,
+  "a_si_max": 1e-05,
+  "n_a_si": 7,
+  "note": "mode sums via interface.py (30 digits); float64 comparison via casimir.py"
+ },
+ "regulator_independence": {
+  "a": 1.0,
+  "eps": 0.05,
+  "dps": 40
+ }
+}

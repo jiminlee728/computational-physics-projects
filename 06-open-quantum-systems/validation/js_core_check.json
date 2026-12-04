@@ -1,0 +1,47 @@
+{
+ "checks": [
+  {
+   "name": "driven_qubit_state",
+   "measured": 1.921676121780475e-09,
+   "threshold": 1e-08,
+   "passed": true
+  },
+  {
+   "name": "choi_min_eig_valid",
+   "measured": 9.216782614895891e-10,
+   "threshold": 1e-08,
+   "passed": true
+  },
+  {
+   "name": "choi_min_eig_negative_rate",
+   "measured": 2.723377079405509e-13,
+   "threshold": 1e-08,
+   "passed": true
+  },
+  {
+   "name": "concurrence_two_qubit",
+   "measured": 4.819215859708237e-11,
+   "threshold": 1e-07,
+   "passed": true
+  },
+  {
+   "name": "entropy",
+   "measured": 0.0,
+   "threshold": 1e-12,
+   "passed": true
+  },
+  {
+   "name": "G_strong",
+   "measured": 1.1102230246251565e-16,
+   "threshold": 1e-12,
+   "passed": true
+  },
+  {
+   "name": "G_weak",
+   "measured": 0.0,
+   "threshold": 1e-12,
+   "passed": true
+  }
+ ],
+ "all_passed": true
+}

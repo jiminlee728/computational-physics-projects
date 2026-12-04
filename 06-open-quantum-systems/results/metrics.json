@@ -1,0 +1,164 @@
+{
+ "amplitude_damping": {
+  "err_population": 2.220446049250313e-16,
+  "err_coherence": 1.962615573354719e-16,
+  "err_kraus": 8.883184471067466e-16,
+  "err_rk4": 7.674193567961534e-12,
+  "err_qutip": 2.1192950689740752e-10,
+  "T1_fit": 1.0,
+  "T1_exact": 1.0,
+  "trace_err": 6.661338147750939e-16
+ },
+ "T2_max_rel_err": 9.547918011776346e-15,
+ "rabi": [
+  {
+   "Omega": 2.0,
+   "Delta": 0.0,
+   "gamma1": 0.0,
+   "gamma_phi": 0.0,
+   "pee_ss_analytic": null,
+   "pee_ss_numeric": null,
+   "pee_long_time": 0.9762064902075599,
+   "eig_err": 5.551115123125783e-17,
+   "torrey_rate": 0.0,
+   "torrey_freq": 2.0,
+   "rabi_formula_err": 2.042810365310288e-14,
+   "purity_drift": 3.941291737419306e-14,
+   "err_qutip": 6.620792802891629e-11
+  },
+  {
+   "Omega": 2.0,
+   "Delta": 1.5,
+   "gamma1": 0.0,
+   "gamma_phi": 0.0,
+   "pee_ss_analytic": null,
+   "pee_ss_numeric": null,
+   "pee_long_time": 0.02503959368807904,
+   "rabi_formula_err": 3.4638958368304884e-14,
+   "purity_drift": 1.1113332476497817e-13,
+   "err_qutip": 5.472681259593989e-11
+  },
+  {
+   "Omega": 2.0,
+   "Delta": 0.0,
+   "gamma1": 0.2,
+   "gamma_phi": 0.0,
+   "pee_ss_analytic": 0.4975124378109453,
+   "pee_ss_numeric": 0.49751243781094523,
+   "pee_long_time": 0.502925919896896,
+   "eig_err": 7.447602459741819e-16,
+   "torrey_rate": 0.15000000000000002,
+   "torrey_freq": 1.9993749023132206,
+   "err_qutip": 3.63417351767481e-11
+  },
+  {
+   "Omega": 2.0,
+   "Delta": 0.0,
+   "gamma1": 0.2,
+   "gamma_phi": 0.15,
+   "pee_ss_analytic": 0.49019607843137253,
+   "pee_ss_numeric": 0.49019607843137253,
+   "pee_long_time": 0.4902570278206832,
+   "eig_err": 1.790180836524724e-15,
+   "torrey_rate": 0.30000000000000004,
+   "torrey_freq": 1.997498435543818,
+   "err_qutip": 1.5849987988758585e-11
+  },
+  {
+   "Omega": 2.0,
+   "Delta": 1.5,
+   "gamma1": 0.2,
+   "gamma_phi": 0.05,
+   "pee_ss_analytic": 0.3179650238473768,
+   "pee_ss_numeric": 0.317965023847377,
+   "pee_long_time": 0.317262990206579,
+   "err_qutip": 1.1176215704987564e-10
+  },
+  {
+   "Omega": 0.3,
+   "Delta": 0.0,
+   "gamma1": 1.0,
+   "gamma_phi": 0.0,
+   "pee_ss_analytic": 0.07627118644067797,
+   "pee_ss_numeric": 0.07627118644067794,
+   "pee_long_time": 0.07627118649369581,
+   "eig_err": 5.558049685633556e-16,
+   "torrey_rate": 0.75,
+   "torrey_freq": 0.16583123951776998,
+   "err_qutip": 5.8087978871412815e-12
+  }
+ ],
+ "concurrence_dephasing_err": 2.55351295663786e-15,
+ "concurrence_amplitude_damping_err": 1.593192244797592e-11,
+ "esd": {
+  "t_analytic": 0.6931471805599453,
+  "t_numeric_first_zero": 0.6950000000000001,
+  "grid_dt": 0.005
+ },
+ "bell_reduced_entropy": 0.6931471805599454,
+ "partial_trace_errs": [
+  1.1102230246251565e-16,
+  1.1102230246251565e-16
+ ],
+ "choi_min_valid": 7.92715242345871e-10,
+ "choi_min_invalid": [
+  -0.030448225975323553,
+  -0.16095740989320903,
+  -0.3420593671657824,
+  -1.2132448928184505
+ ],
+ "invalid_image_min_eig": [
+  -0.0304301319081987,
+  -0.15884899478977957,
+  -0.32694207722386875,
+  -1.0156783991631113
+ ],
+ "kraus_reproduction_max": 1.0002265171461053e-15,
+ "trace_preservation_max": 2.220462989844635e-16,
+ "non_markovian": [
+  {
+   "gamma0": 1.0,
+   "lambda": 10.0,
+   "regime": "weak",
+   "err_pseudomode": 2.886579864025407e-15,
+   "err_pseudomode_3": 1.3322676295501878e-15,
+   "min_rate": 0.22140289403335853,
+   "negative_rate_fraction": 0.0,
+   "blp_N": 0.0,
+   "min_choi_full": -2.2874378755518225e-16,
+   "min_choi_intermediate": -3.968284517273355e-16,
+   "err_tcl": 8.326672684688674e-15
+  },
+  {
+   "gamma0": 1.0,
+   "lambda": 0.2,
+   "regime": "strong",
+   "err_pseudomode": 2.4424906541753444e-15,
+   "err_pseudomode_3": 5.10702591327572e-15,
+   "min_rate": -120.93480748530632,
+   "negative_rate_fraction": 0.27666666666666667,
+   "blp_N": 0.12314255406001096,
+   "min_choi_full": -2.767147690619976e-16,
+   "min_choi_intermediate": -2.03730294119202
+  }
+ ],
+ "rk4_orders": [
+  4.079414489396515,
+  4.041249598220312,
+  4.021002767914773,
+  4.01024567240867
+ ],
+ "generator_consistency": 1.6011864169946886e-15,
+ "qutip_version": "5.3.1",
+ "qutip_max_err": 2.1192950689740752e-10,
+ "timing_s": {
+  "amplitude_damping": 0.68,
+  "dephasing": 0.02,
+  "rabi": 0.37,
+  "two_qubit": 0.46,
+  "channels": 0.01,
+  "non_markovian": 14.74,
+  "numerics": 0.31
+ },
+ "total_runtime_s": 20.48
+}

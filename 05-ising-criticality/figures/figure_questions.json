@@ -1,0 +1,14 @@
+{
+ "exact_comparison.png": "Do both samplers reproduce exact enumeration of the 4x4 lattice within their error bars, and how strongly do tiny lattices round off the transition?",
+ "detailed_balance.png": "Are the 512 states of a 3x3 lattice visited with their Boltzmann probabilities, including in a field and with cluster updates?",
+ "onsager.png": "How close is a 64x64 lattice to the exact infinite-lattice energy and spontaneous magnetization, and where does the finite size show?",
+ "autocorrelation.png": "How do the autocorrelation times of local and cluster updates grow with L at T_c, and does blocking give the same error as the integrated autocorrelation time?",
+ "fss_observables.png": "How do the Binder cumulant, susceptibility, specific heat and magnetization sharpen with system size near T_c (dashed line: exact T_c)?",
+ "binder_crossing.png": "Where do Binder cumulants of successive sizes cross, and do the crossings approach the exact critical temperature as L grows?",
+ "scaling_at_tc.png": "Do the susceptibility, magnetization and Binder slope at T_c follow power laws in L, and does the specific heat grow logarithmically (alpha = 0)?",
+ "data_collapse.png": "Do data for all sizes fall on one curve when T and chi are rescaled with the measured exponents, and where does the collapse fail?",
+ "rg_flow.png": "Under majority-rule blocking, which temperatures flow toward order or disorder, and where is the unstable fixed point of the measured map T -> T'?",
+ "snapshots.png": "What do typical configurations look like below, at and above T_c, and why does the critical configuration look statistically similar after each blocking step?",
+ "field.png": "How does a field destroy the transition's symmetry, and why does the low-temperature magnetization lag behind a swept field (metastability)?",
+ "equilibration.png": "How long do Metropolis chains take to forget their initial state, and what happens when a random start is quenched below T_c?"
+}

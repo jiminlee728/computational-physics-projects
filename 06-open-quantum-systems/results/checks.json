@@ -1,0 +1,242 @@
+[
+ {
+  "name": "amplitude_damping_analytic",
+  "category": "analytic_comparison",
+  "metric": "max error of excited population e^{-g t} and coherence e^{-g t/2 + i w t}",
+  "measured": 2.220446049250313e-16,
+  "threshold": 1e-12,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "kraus_vs_lindblad",
+  "category": "analytic_comparison",
+  "metric": "max |Lindblad - Kraus map| (amplitude damping)",
+  "measured": 8.883184471067466e-16,
+  "threshold": 1e-12,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "T1_fit",
+  "category": "analytic_comparison",
+  "metric": "|T1 fitted from simulated populations / (1/gamma_1) - 1|",
+  "measured": 0.0,
+  "threshold": 1e-09,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "T2_relation",
+  "category": "analytic_comparison",
+  "metric": "max |T2_fit / (1/(gamma_1/2 + 2 gamma_phi)) - 1| over 12 (gamma_1, gamma_phi)",
+  "measured": 9.547918011776346e-15,
+  "threshold": 1e-09,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "T2_bound",
+  "category": "limiting_case",
+  "metric": "all fitted T2 <= 2 T1",
+  "measured": 0.0,
+  "threshold": 0.0,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "rabi_closed_system",
+  "category": "unitarity",
+  "metric": "max |P_e(t) - (Omega/W)^2 sin^2(W t/2)| with no dissipation",
+  "measured": 3.4638958368304884e-14,
+  "threshold": 1e-10,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "purity_conserved_unitary",
+  "category": "unitarity",
+  "metric": "max |Tr rho^2 - 1| over closed-system Rabi runs",
+  "measured": 1.1113332476497817e-13,
+  "threshold": 1e-10,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "steady_state",
+  "category": "analytic_comparison",
+  "metric": "max |rho_ee(steady) - optical Bloch formula| (4 driven, damped cases)",
+  "measured": 2.220446049250313e-16,
+  "threshold": 1e-10,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "liouvillian_spectrum",
+  "category": "analytic_comparison",
+  "metric": "max distance of exact Bloch eigenvalues -(G1+G2)/2 +- sqrt((G1-G2)^2/4 - Omega^2), -G2, 0 to the Liouvillian spectrum",
+  "measured": 1.790180836524724e-15,
+  "threshold": 1e-10,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "trace_preservation",
+  "category": "normalization",
+  "metric": "max |Tr_out(Choi) - I| over all generated maps",
+  "measured": 2.220462989844635e-16,
+  "threshold": 1e-12,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "normalization_dynamics",
+  "category": "normalization",
+  "metric": "max |Tr rho(t) - 1| (amplitude damping run)",
+  "measured": 6.661338147750939e-16,
+  "threshold": 1e-12,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "complete_positivity",
+  "category": "complete_positivity",
+  "metric": "min Choi eigenvalue of Lindblad maps (4 generators x 4 times; must be >= -1e-12)",
+  "measured": 7.92715242345871e-10,
+  "threshold": -1e-12,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "non_cp_detected",
+  "category": "complete_positivity",
+  "metric": "max Choi eigenvalue minimum of the negative-rate generator (must be < 0: violation reported, not clipped)",
+  "measured": -0.030448225975323553,
+  "threshold": 0.0,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "kraus_from_choi",
+  "category": "analytic_comparison",
+  "metric": "max |Kraus(rho) - E(rho)| with Kraus operators from the Choi matrix",
+  "measured": 1.0002265171461053e-15,
+  "threshold": 1e-12,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "concurrence_dephasing",
+  "category": "analytic_comparison",
+  "metric": "max |C(t) - e^{-4 gamma_phi t}| (Phi+ under local dephasing)",
+  "measured": 2.55351295663786e-15,
+  "threshold": 1e-08,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "concurrence_amplitude_damping",
+  "category": "analytic_comparison",
+  "metric": "max |C(t) - 2(1-p)|b| max(0, |a| - |b| p)| (a|00> + b|11>, local damping, three states)",
+  "measured": 1.593192244797592e-11,
+  "threshold": 1e-07,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "sudden_death_time",
+  "category": "analytic_comparison",
+  "metric": "|t_first_zero(C) - t_ESD| / grid step (|a|^2 = 0.2)",
+  "measured": 0.3705638880109552,
+  "threshold": 1.0,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "partial_trace",
+  "category": "analytic_comparison",
+  "metric": "max error of reduced states (Bell -> I/2, product -> factors)",
+  "measured": 1.1102230246251565e-16,
+  "threshold": 1e-14,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "qutip_agreement",
+  "category": "analytic_comparison",
+  "metric": "max |rho_project - rho_QuTiP| over 9 problems (mesolve, rtol 1e-11)",
+  "measured": 2.1192950689740752e-10,
+  "threshold": 1e-08,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "rk4_order",
+  "category": "convergence",
+  "metric": "min observed order of RK4 against expm (expect 4)",
+  "measured": 4.01024567240867,
+  "threshold": 3.9,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "generator_consistency",
+  "category": "convergence",
+  "metric": "max |unvec(Lsup vec X) - L[X]| for a random X",
+  "measured": 1.6011864169946886e-15,
+  "threshold": 1e-12,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "pseudomode_exact",
+  "category": "analytic_comparison",
+  "metric": "max |rho_pseudomode - rho_exact| (weak and strong coupling)",
+  "measured": 2.886579864025407e-15,
+  "threshold": 1e-10,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "tcl_weak_coupling",
+  "category": "convergence",
+  "metric": "max |rho_TCL(RK4) - rho_exact| (weak coupling)",
+  "measured": 8.326672684688674e-15,
+  "threshold": 1e-08,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ },
+ {
+  "name": "non_markovian_signatures",
+  "category": "limiting_case",
+  "metric": "strong coupling: gamma(t) < 0 somewhere, BLP measure > 0, intermediate map not CP, full map CP; weak: none",
+  "measured": 0.12314255406001096,
+  "threshold": 0.0,
+  "passed": true,
+  "executed": true,
+  "evidence_ref": "results/metrics.json"
+ }
+]

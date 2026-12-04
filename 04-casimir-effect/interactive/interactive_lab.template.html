@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casimir mode-sum lab</title>
+<style>
+  :root { --ink:#1d2330; --muted:#5a6478; --line:#d9dde5; --a:#1f5f8b; --b:#b5541c; --c:#2c7a4b; }
+  body { margin:0; font:14px/1.45 -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:#f6f7f9; }
+  main { max-width:1180px; margin:0 auto; padding:14px; }
+  h1 { font-size:19px; margin:4px 0; } p.note { color:var(--muted); margin:0 0 10px; font-size:13px; max-width:900px; }
+  .grid { display:grid; grid-template-columns: 310px 1fr; gap:14px; }
+  @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:8px; padding:12px; }
+  .plots { display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+  @media (max-width: 640px) { .plots { grid-template-columns: 1fr; } }
+  label { display:block; font-size:12.5px; margin-top:8px; } input[type=range] { width:100%; }
+  select { font:inherit; width:100%; } canvas { width:100%; height:auto; display:block; }
+  table { border-collapse:collapse; font-size:12.5px; width:100%; margin-top:10px; }
+  td { padding:3px 4px; border-bottom:1px solid #eef0f4; } td.v { text-align:right; font-variant-numeric: tabular-nums; }
+  .cap { font-size:12px; color:var(--muted); margin:2px 0; } .tag { font-size:11px; padding:0 4px; border-radius:3px; }
+  .num { background:#e3eef7; color:#1f5f8b; } .an { background:#eee; color:#555; }
+</style>
+</head>
+<body>
+<main>
+<h1>Vacuum energy between boundaries: regulated mode sums</h1>
+<p class="note">Every value marked <span class="tag num">computed</span> is a mode sum evaluated live in your browser,
+term by term, with the selected arithmetic. Values marked <span class="tag an">analytic</span> are closed-form results
+shown only for comparison. Units: &hbar; = c = 1, lengths in units of your choice; the EM pressure is also given in
+pascals with <i>a</i> read in micrometres.</p>
+<div class="grid">
+  <div class="panel">
+    <label>Field configuration
+      <select id="bc">
+        <option value="dirichlet">1+1D scalar, Dirichlet (phi = 0 at both ends)</option>
+        <option value="neumann">1+1D scalar, Neumann</option>
+        <option value="mixed">1+1D scalar, mixed Dirichlet-Neumann</option>
+        <option value="periodic">1+1D scalar, periodic</option>
+        <option value="em">3+1D EM field, ideal parallel plates</option>
+      </select></label>
+    <label>Regularization method
+      <select id="method">
+        <option value="exp">exponential cutoff e^(-eps w), minus continuum</option>
+        <option value="gauss">Gaussian cutoff e^(-(eps w)^2), minus continuum</option>
+        <option value="sharp">sharp cutoff w &lt; 1/eps, minus continuum</option>
+        <option value="rich">exponential + Richardson extrapolation eps -> 0</option>
+        <option value="em">Euler-Maclaurin series (exponential regulator)</option>
+        <option value="zeta">zeta-function continuation (no regulator)</option>
+      </select></label>
+    <label>separation a = <span id="la"></span><input id="a" type="range" min="-0.5" max="1" step="0.01" value="0"></label>
+    <label>cutoff eps / a = <span id="le"></span><input id="eps" type="range" min="-4" max="-0.5" step="0.01" value="-2"></label>
+    <label>modes included: <span id="ln"></span><input id="nm" type="range" min="0" max="5" step="0.01" value="5"></label>
+    <label>Arithmetic
+      <select id="prec"><option value="double">double (float64)</option><option value="kahan">double, compensated sum</option>
+        <option value="single">single (float32 via Math.fround)</option></select></label>
+    <table>
+      <tr><td>mode sum E(eps) <span class="tag num">computed</span></td><td class="v" id="oE"></td></tr>
+      <tr><td>continuum E_ref(eps) <span class="tag num">computed</span></td><td class="v" id="oR"></td></tr>
+      <tr><td><b>Delta E</b> <span class="tag num">computed</span></td><td class="v" id="oD"></td></tr>
+      <tr><td>Delta E <span class="tag an">analytic</span></td><td class="v" id="oA"></td></tr>
+      <tr><td>relative deviation</td><td class="v" id="oDev"></td></tr>
+      <tr><td>force / pressure, mode derivative <span class="tag num">computed</span></td><td class="v" id="oF"></td></tr>
+      <tr><td>force / pressure, finite difference of Delta E <span class="tag num">computed</span></td><td class="v" id="oF2"></td></tr>
+      <tr><td>force / pressure <span class="tag an">analytic</span></td><td class="v" id="oFA"></td></tr>
+      <tr><td>terms summed</td><td class="v" id="oN"></td></tr>
+      <tr><td>rounding scale u E_ref (cancellation)</td><td class="v" id="oC"></td></tr>
+    </table>
+    <p class="cap" id="hint"></p>
+  </div>
+  <div class="panel">
+    <div class="plots">
+      <div><div class="cap" id="cap1"></div><canvas id="c1" width="520" height="380"></canvas></div>
+      <div><div class="cap" id="cap2"></div><canvas id="c2" width="520" height="380"></canvas></div>
+      <div><div class="cap" id="cap3"></div><canvas id="c3" width="520" height="300"></canvas></div>
+      <div><div class="cap" id="cap4"></div><canvas id="c4" width="520" height="300"></canvas></div>
+    </div>
+  </div>
+</div>
+</main>
+<script>
+/*__LAB_CORE__*/
+</script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const fmt = (x) => (!isFinite(x) ? "n/a" : Math.abs(x) >= 1e4 || (Math.abs(x) < 1e-3 && x !== 0) ? x.toExponential(6) : x.toPrecision(8));
+const HBARC = 1.054571817e-34 * 299792458; // J m
+
+function axes(cv, xr, yr, logx, logy, xl, yl) {
+  const ctx = cv.getContext("2d"), W = cv.width, H = cv.height, L = 62, R = 12, T = 10, B = 40;
+  ctx.clearRect(0, 0, W, H); ctx.font = "11px sans-serif"; ctx.fillStyle = "#333"; ctx.strokeStyle = "#999";
+  const tx = (v) => (logx ? Math.log10(v) : v), ty = (v) => (logy ? Math.log10(v) : v);
+  const [x0, x1] = xr.map(tx), [y0, y1] = yr.map(ty);
+  const X = (v) => L + (tx(v) - x0) / (x1 - x0) * (W - L - R), Y = (v) => H - B - (ty(v) - y0) / (y1 - y0) * (H - T - B);
+  ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, H - B); ctx.lineTo(W - R, H - B); ctx.stroke();
+  const ticks = (a, b, log) => { const out = []; if (log) { for (let k = Math.ceil(a); k <= Math.floor(b); k++) out.push(10 ** k); } else { const s = niceStep(b - a); for (let v = Math.ceil(a / s) * s; v <= b + 1e-12; v += s) out.push(v); } return out; };
+  for (const v of ticks(x0, x1, logx)) { ctx.fillText(logx ? "1e" + Math.round(Math.log10(v)) : +v.toPrecision(3), X(v) - 12, H - B + 14); }
+  for (const v of ticks(y0, y1, logy)) { ctx.fillText(logy ? "1e" + Math.round(Math.log10(v)) : +v.toPrecision(3), 4, Y(v) + 4); }
+  ctx.fillText(xl, W / 2 - 30, H - 6); ctx.save(); ctx.translate(12, H / 2 + 30); ctx.rotate(-Math.PI / 2); ctx.restore();
+  ctx.save(); ctx.fillText(yl, L + 6, T + 10); ctx.restore();
+  return { ctx, X, Y };
+}
+function niceStep(r) { const p = 10 ** Math.floor(Math.log10(r / 5)); return [1, 2, 5, 10].map((m) => m * p).find((s) => r / s <= 6); }
+function line(g, pts, col, dash) { const c = g.ctx; c.strokeStyle = col; c.setLineDash(dash || []); c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(g.X(x), g.Y(y)) : c.moveTo(g.X(x), g.Y(y)))); c.stroke(); c.setLineDash([]); }
+function dots(g, pts, col) { const c = g.ctx; c.fillStyle = col; for (const [x, y] of pts) { if (isFinite(y)) { c.beginPath(); c.arc(g.X(x), g.Y(y), 2.6, 0, 7); c.fill(); } } }
+function range(v, pad = 1.3) { const f = v.filter((x) => isFinite(x) && x > 0); return [Math.min(...f) / pad, Math.max(...f) * pad]; }
+
+function deltaE(bc, method, a, eps, prec, nMax) {
+  if (bc === "em") {
+    if (method === "rich") return richardson((e) => emEnergy(a, e, prec), eps);
+    return emEnergy(a, eps, prec);
+  }
+  if (method === "zeta") return zetaEnergy(a, bc);
+  if (method === "em") return eulerMaclaurin(a, eps, bc, "exp").total;
+  if (method === "rich") return richardson((e) => energyDifference(a, e, bc, "exp", prec), eps);
+  return energyDifference(a, eps, bc, method, prec, nMax);
+}
+function analyticE(bc, a) { return bc === "em" ? -(Math.PI ** 2) / (720 * a ** 3) : ANALYTIC[bc] / a; }
+function analyticF(bc, a) { return bc === "em" ? -(Math.PI ** 2) / (240 * a ** 4) : ANALYTIC[bc] / a ** 2; }
+
+function update() {
+  const bc = $("bc").value, method = $("method").value, prec = $("prec").value;
+  const a = 10 ** +$("a").value, epsA = 10 ** +$("eps").value, eps = epsA * a;
+  const isEM = bc === "em";
+  for (const o of $("method").options) o.disabled = isEM && !["exp", "rich"].includes(o.value);
+  if (isEM && !["exp", "rich"].includes(method)) { $("method").value = "exp"; return update(); }
+  const nNeeded = isEM ? Math.ceil(50 / (eps * Math.PI / a)) + 2 : nTerms(a, eps, bc, method === "gauss" || method === "sharp" ? method : "exp");
+  const nMax = +$("nm").value >= 5 ? null : Math.max(1, Math.round(nNeeded * 10 ** (+$("nm").value - 5)));
+  $("la").textContent = a.toPrecision(3); $("le").textContent = epsA.toExponential(2);
+  $("ln").textContent = nMax === null ? `all needed (${nNeeded})` : `${nMax} of ${nNeeded}`;
+  const regKey = ["exp", "gauss", "sharp"].includes(method) ? method : "exp";
+  const E = isEM ? NaN : modeSum(a, eps, bc, regKey, prec, nMax), R = isEM ? emReference(a, eps) : referenceEnergy(a, eps, bc, regKey, prec);
+  const D = deltaE(bc, method, a, eps, prec, nMax), A = analyticE(bc, a);
+  $("oE").textContent = isEM ? "(per area, see Delta E)" : fmt(E); $("oR").textContent = fmt(R);
+  $("oD").textContent = fmt(D); $("oA").textContent = fmt(A); $("oDev").textContent = fmt(Math.abs(D / A - 1));
+  let F, F2;
+  if (isEM) { F = method === "rich" ? richardson((e) => emPressure(a, e, prec), eps) : emPressure(a, eps, prec); const h = 1e-3; F2 = -(emEnergy(a * (1 + h), eps) - emEnergy(a * (1 - h), eps)) / (2 * h * a); }
+  else if (method === "zeta") { F = -(zetaEnergy(a * 1.001, bc) - zetaEnergy(a * 0.999, bc)) / (0.002 * a); F2 = F; }
+  else if (method === "sharp") { F = NaN; F2 = forceFD(a, eps, bc, "sharp"); }
+  else if (method === "rich") { F = richardson((e) => forceMode(a, e, bc, "exp"), eps); F2 = forceFD(a, eps, bc, "exp"); }
+  else { F = forceMode(a, eps, bc, regKey); F2 = forceFD(a, eps, bc, regKey); }
+  const FA = analyticF(bc, a);
+  $("oF").textContent = fmt(F);
+  $("oF2").textContent = fmt(F2); $("oFA").textContent = fmt(FA);
+  if (isEM) $("oF").textContent = fmt(F) + "  [" + fmt(F * HBARC / Math.pow(1e-6, 4)) + " Pa if a is read in um]";
+  $("oN").textContent = nMax === null ? nNeeded : nMax;
+  const u = prec === "single" ? 2 ** -24 : 2 ** -53;
+  $("oC").textContent = fmt(u * Math.abs(R));
+  $("hint").textContent = method === "sharp" ? "A sharp cutoff makes Delta E jump whenever a mode crosses 1/eps: move the eps slider slowly." :
+    method === "zeta" ? "Zeta continuation assigns a value to the divergent sum; no regulator or subtraction is involved." :
+    prec === "single" ? "float32 keeps about 7 digits: once E_ref ~ a/(2 pi eps^2) exceeds ~1e6, Delta E is lost in rounding." :
+    "Lower eps/a: E and E_ref grow like 1/eps^2 while their difference converges to the Casimir energy.";
+
+  // 1: Delta E error versus eps (computed live) for the selected configuration
+  const es = [], errs = [], vals = [];
+  for (let k = 0; k <= 24; k++) {
+    const ea = 10 ** (-0.5 - k * (3.5 / 24)), d = deltaE(bc, method === "zeta" ? "exp" : method, a, ea * a, prec, null);
+    es.push(ea); errs.push(Math.abs(d - A) * a ** (isEM ? 3 : 1)); vals.push(d);
+  }
+  const g1 = axes($("c1"), [es[es.length - 1], es[0]], range(errs.concat([1e-16])), true, true, "eps / a", "|Delta E - analytic| (scaled)");
+  dots(g1, es.map((e, i) => [e, errs[i]]), "#1f5f8b");
+  line(g1, [[epsA, range(errs)[0]], [epsA, range(errs)[1]]], "#b5541c", [3, 3]);
+  $("cap1").textContent = `Error of the computed Delta E as the cutoff is removed (${method === "zeta" ? "exponential shown" : method}, ${prec}). Dashed: current eps.`;
+
+  // 2: Delta E vs separation: computed markers, analytic line
+  const as = [], dv = [], av = [];
+  for (let k = 0; k <= 12; k++) { const aa = 10 ** (-0.5 + k * 1.5 / 12); as.push(aa); dv.push(Math.abs(deltaE(bc, method, aa, epsA * aa, prec, null))); av.push(Math.abs(analyticE(bc, aa))); }
+  const g2 = axes($("c2"), [as[0], as[as.length - 1]], range(dv.concat(av)), true, true, "separation a", "|Delta E|");
+  line(g2, as.map((x, i) => [x, av[i]]), "#888", [5, 4]); dots(g2, as.map((x, i) => [x, dv[i]]), "#2c7a4b");
+  $("cap2").textContent = `|Delta E| vs a at fixed eps/a = ${epsA.toExponential(1)}: computed (dots), analytic (dashed). Slope ${isEM ? -3 : -1} expected.`;
+
+  // 3: mode shapes or EM plate spectrum
+  if (!isEM) {
+    const g3 = axes($("c3"), [0, a], [-1.6 / Math.sqrt(a), 1.6 / Math.sqrt(a)], false, false, "x", "u_n(x)");
+    ["#1f5f8b", "#b5541c", "#2c7a4b", "#6a51a3"].forEach((col, n) => { const p = []; for (let i = 0; i <= 200; i++) { const x = a * i / 200; p.push([x, modeShape(x, a, n, bc)]); } line(g3, p, col); });
+    $("cap3").textContent = "Lowest four normal modes for this boundary condition.";
+  } else {
+    const g3 = axes($("c3"), [0, 12], [0, 12], false, false, "k_parallel a", "w a");
+    for (let n = 0; n < 4; n++) { const p = []; for (let i = 0; i <= 100; i++) { const k = 12 * i / 100; p.push([k, Math.hypot(k, n * Math.PI)]); } line(g3, p, n ? "#1f5f8b" : "#b5541c"); }
+    $("cap3").textContent = "Plate branches w = sqrt(k_par^2 + (n pi/a)^2): n = 0 (TM only, orange), n >= 1 (TE + TM).";
+  }
+  // 4: counting function vs continuum (1D) or partial sums (EM)
+  if (!isEM) {
+    const sp = spectrum(a, bc), wmax = 40 / a, g4 = axes($("c4"), [0, wmax * a], [0, sp.m * (wmax / sp.c + 1)], false, false, "w a", "N(w)");
+    const st = []; let cnt = 0;
+    for (let k = 0; ; k++) { const w = sp.c * (k + sp.theta); if (w > wmax) break; st.push([w * a, cnt]); cnt += sp.m; st.push([w * a, cnt]); }
+    st.push([wmax * a, cnt]); line(g4, st, "#1f5f8b"); line(g4, [[0, 0], [wmax * a, wmax * a / Math.PI]], "#888", [5, 4]);
+    $("cap4").textContent = "Mode counting N(w) (staircase) against the continuum a w / pi (dashed).";
+  } else {
+    const g4 = axes($("c4"), [1, nNeeded], range([Math.abs(R), Math.abs(D), 1e-12].concat([Math.abs(A)])), true, true, "terms n", "|partial sum - E_ref|");
+    let s = 0; const p = [];
+    for (let j = 0; j < nNeeded; j++) { s += (j ? 1 : 0.5) * emInner(Math.PI * j / a, eps) / (2 * Math.PI); if (j > 0 && (j < 20 || j % Math.ceil(nNeeded / 200) === 0)) p.push([j, Math.abs(s - R)]); }
+    dots(g4, p, "#1f5f8b"); line(g4, [[1, Math.abs(A)], [nNeeded, Math.abs(A)]], "#888", [5, 4]);
+    $("cap4").textContent = "Partial sums of the plate modes minus the continuum: they settle at |E/A| (dashed, analytic) once n > a/(pi eps).";
+  }
+}
+for (const id of ["bc", "method", "a", "eps", "nm", "prec"]) $(id).addEventListener("input", update);
+update();
+</script>
+</body>
+</html>

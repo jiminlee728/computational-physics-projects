@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Open quantum systems laboratory (Project 06)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; color: #1d2228; background: #fafafa; }
+  header, main { max-width: 1120px; margin: 0 auto; padding: 0 18px; }
+  header h1 { font-size: 20px; margin: 18px 0 4px; font-weight: 600; }
+  header p { margin: 0 0 12px; color: #4a525c; max-width: 880px; }
+  .grid { display: grid; grid-template-columns: 300px 1fr; gap: 18px; }
+  .panel { background: #fff; border: 1px solid #e1e4e8; border-radius: 6px; padding: 12px 14px; }
+  label { display: block; margin: 9px 0 2px; font-size: 13px; color: #333; }
+  input[type=range], select { width: 100%; }
+  .val { float: right; font-variant-numeric: tabular-nums; color: #555; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 13px; }
+  td { padding: 3px 6px; border-bottom: 1px solid #f0f0f0; }
+  td:first-child { color: #4a525c; }
+  .note { font-size: 12px; color: #6a737d; margin-top: 8px; }
+  #status { font-size: 12px; color: #8a5a00; min-height: 16px; margin-top: 6px; }
+  .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Open quantum systems laboratory</h1>
+  <p>Density-matrix dynamics from the Lindblad equation d&rho;/dt = -i[H,&rho;] + &Sigma; &gamma;<sub>k</sub>(L<sub>k</sub>&rho;L<sub>k</sub><sup>&dagger;</sup> - &frac12;{L<sub>k</sub><sup>&dagger;</sup>L<sub>k</sub>, &rho;}),
+  integrated in the page (RK4). H = -(&Delta;/2)Z + (&Omega;/2)X in the rotating frame; L<sub>1</sub> = &sigma;<sub>-</sub> at rate &gamma;<sub>1</sub>, L<sub>2</sub> = Z at rate &gamma;<sub>&phi;</sub>.
+  |0&rang; is the ground state. Values are computed, not looked up; the formulas in the table are shown for comparison.</p>
+</header>
+<main>
+<div class="grid">
+  <div class="panel">
+    <label>System</label>
+    <select id="sys"><option value="qubit">one qubit</option><option value="two">two qubits, local noise</option></select>
+    <label>Initial state</label>
+    <select id="init"><option value="excited">|1&rang; (excited) / Bell &Phi;+</option><option value="ground">|0&rang; (ground) / |a|&sup2; = 0.2: a|00&rang;+b|11&rang;</option><option value="plus">|+&rang; / |a|&sup2; = 0.5</option><option value="plusy">|+i&rang; / |a|&sup2; = 0.8</option></select>
+    <label>Rabi frequency &Omega; <span class="val" id="Omval"></span></label>
+    <input type="range" id="Om" min="0" max="4" step="0.05" value="2">
+    <label>Detuning &Delta; <span class="val" id="Deval"></span></label>
+    <input type="range" id="De" min="-3" max="3" step="0.05" value="0">
+    <label>Decay rate &gamma;<sub>1</sub> <span class="val" id="g1val"></span></label>
+    <input type="range" id="g1" min="-0.5" max="2" step="0.01" value="0.2">
+    <label>Dephasing rate &gamma;<sub>&phi;</sub> <span class="val" id="gpval"></span></label>
+    <input type="range" id="gp" min="0" max="1" step="0.01" value="0.05">
+    <label>Reservoir</label>
+    <select id="res"><option value="markov">Markovian (Lindblad)</option><option value="lorentz">Lorentzian, width &lambda; (exact, &gamma;<sub>0</sub> = &gamma;<sub>1</sub>)</option></select>
+    <label>Reservoir width &lambda; <span class="val" id="lamval"></span></label>
+    <input type="range" id="lam" min="0.05" max="10" step="0.05" value="0.2">
+    <label>Final time <span class="val" id="tval"></span></label>
+    <input type="range" id="tmax" min="1" max="30" step="0.5" value="15">
+    <div id="status"></div>
+    <p class="note">A negative &gamma;<sub>1</sub> is allowed on purpose: the generator is then not of Lindblad form, the map is not completely
+      positive, and the table shows it (negative Choi eigenvalue, then a negative state eigenvalue). Nothing is clipped.</p>
+  </div>
+  <div>
+    <div class="row">
+      <div class="panel" style="flex:1; min-width: 330px">
+        <table>
+          <tr><td>excited population at t<sub>f</sub></td><td id="o_pe"></td></tr>
+          <tr><td>Bloch vector (X, Y, Z) of qubit A at t<sub>f</sub></td><td id="o_bloch"></td></tr>
+          <tr><td>purity Tr &rho;&sup2;</td><td id="o_pur"></td></tr>
+          <tr><td>von Neumann entropy (nats)</td><td id="o_S"></td></tr>
+          <tr><td>smallest eigenvalue of &rho;(t<sub>f</sub>)</td><td id="o_mineig"></td></tr>
+          <tr><td>trace of &rho;(t<sub>f</sub>) - 1</td><td id="o_tr"></td></tr>
+          <tr><td>min Choi eigenvalue of the map 0 &rarr; t<sub>f</sub></td><td id="o_choi"></td></tr>
+          <tr><td>concurrence (two qubits)</td><td id="o_C"></td></tr>
+          <tr><td>T<sub>1</sub> = 1/&gamma;<sub>1</sub>,  T<sub>2</sub> = 1/(&gamma;<sub>1</sub>/2 + 2&gamma;<sub>&phi;</sub>)</td><td id="o_T"></td></tr>
+          <tr><td>steady state &rho;<sub>ee</sub> (optical Bloch formula)</td><td id="o_ss"></td></tr>
+          <tr><td>sudden-death time (formula)</td><td id="o_esd"></td></tr>
+          <tr><td>min &gamma;(t) of the Lorentzian reservoir</td><td id="o_rate"></td></tr>
+        </table>
+      </div>
+      <div class="panel"><canvas id="bl" width="230" height="230"></canvas><div class="note">Bloch vector of qubit A, Y-Z plane; circle = pure states.</div></div>
+    </div>
+    <div class="panel" style="margin-top:14px"><canvas id="ts" width="760" height="210"></canvas>
+      <div class="note">Black: excited population. Red: purity. Blue: |coherence| (one qubit) or concurrence (two qubits). Green: &gamma;(t)/&gamma;<sub>0</sub> for the Lorentzian reservoir.</div></div>
+  </div>
+</div>
+<div class="panel" style="margin:16px 0">
+  <b>Things to try.</b> (1) One qubit, &Omega; = 0, start in |+&rang;: compare the decay of the coherence with T<sub>2</sub> while you change &gamma;<sub>&phi;</sub>.
+  (2) Drive hard (&Omega; = 4) with &gamma;<sub>1</sub> = 0.2: the steady excited population approaches but never exceeds 1/2. (3) Two qubits, |a|&sup2; = 0.2:
+  the concurrence reaches zero at a finite time while the coherence of each qubit is still decaying smoothly. (4) Lorentzian
+  reservoir with &lambda; = 0.2: the population revives while &gamma;(t) is negative. Increase &lambda; to 10 and the Markovian decay returns.
+  (5) Set &gamma;<sub>1</sub> &lt; 0 and watch the Choi eigenvalue.
+</div>
+</main>
+<script>
+// Density-matrix engine for the interactive lab (Project 06). Same conventions as src/lindblad.py:
+// hbar = 1, basis |0> = ground, |1> = excited, sigma_- = |0><1|, Z = diag(1, -1),
+// d rho/dt = -i[H, rho] + sum_k g_k (L rho L^+ - {L^+ L, rho}/2).  Nothing is clipped: a negative rate gives a
+// non-CP map, and the page reports the negative Choi eigenvalue and negative state eigenvalues as they are.
+"use strict";
+
+// complex matrices: {n, re: Float64Array(n*n), im: Float64Array(n*n)}, row-major
+function cm(n) { return { n, re: new Float64Array(n * n), im: new Float64Array(n * n) }; }
+function cset(A, i, j, re, im) { A.re[i * A.n + j] = re; A.im[i * A.n + j] = im || 0; return A; }
+function cmul(A, B) {
+  const n = A.n, C = cm(n);
+  for (let i = 0; i < n; i++) for (let k = 0; k < n; k++) {
+    const ar = A.re[i * n + k], ai = A.im[i * n + k];
+    if (ar === 0 && ai === 0) continue;
+    for (let j = 0; j < n; j++) {
+      const br = B.re[k * n + j], bi = B.im[k * n + j];
+      C.re[i * n + j] += ar * br - ai * bi; C.im[i * n + j] += ar * bi + ai * br;
+    }
+  }
+  return C;
+}
+function cdag(A) { const n = A.n, C = cm(n); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { C.re[j * n + i] = A.re[i * n + j]; C.im[j * n + i] = -A.im[i * n + j]; } return C; }
+function caxpy(C, A, s) { for (let k = 0; k < C.re.length; k++) { C.re[k] += s * A.re[k]; C.im[k] += s * A.im[k]; } return C; }
+function ccopy(A) { return { n: A.n, re: Float64Array.from(A.re), im: Float64Array.from(A.im) }; }
+function ckron(A, B) {
+  const n = A.n * B.n, C = cm(n);
+  for (let i = 0; i < A.n; i++) for (let j = 0; j < A.n; j++) for (let k = 0; k < B.n; k++) for (let l = 0; l < B.n; l++) {
+    const ar = A.re[i * A.n + j], ai = A.im[i * A.n + j], br = B.re[k * B.n + l], bi = B.im[k * B.n + l];
+    C.re[(i * B.n + k) * n + j * B.n + l] = ar * br - ai * bi; C.im[(i * B.n + k) * n + j * B.n + l] = ar * bi + ai * br;
+  }
+  return C;
+}
+function ctrace(A) { let r = 0, i = 0; for (let k = 0; k < A.n; k++) { r += A.re[k * A.n + k]; i += A.im[k * A.n + k]; } return [r, i]; }
+function eye(n) { const A = cm(n); for (let k = 0; k < n; k++) A.re[k * n + k] = 1; return A; }
+
+const SM = cset(cm(2), 0, 1, 1), SX = cset(cset(cm(2), 0, 1, 1), 1, 0, 1), SZ = cset(cset(cm(2), 0, 0, 1), 1, 1, -1);
+const SY = cset(cset(cm(2), 0, 1, 0, -1), 1, 0, 0, 1), I2 = eye(2);
+
+function lindbladRhs(rho, H, ops) {
+  // ops: [{L, Ld, LdL, g}]
+  const out = cm(rho.n);
+  const Hr = cmul(H, rho), rH = cmul(rho, H);
+  for (let k = 0; k < out.re.length; k++) { out.re[k] = Hr.im[k] - rH.im[k]; out.im[k] = -(Hr.re[k] - rH.re[k]); }
+  for (const o of ops) {
+    if (o.g === 0) continue;
+    caxpy(out, cmul(cmul(o.L, rho), o.Ld), o.g);
+    caxpy(out, cmul(o.LdL, rho), -0.5 * o.g);
+    caxpy(out, cmul(rho, o.LdL), -0.5 * o.g);
+  }
+  return out;
+}
+function makeOps(list) { return list.map(([L, g]) => { const Ld = cdag(L); return { L, Ld, LdL: cmul(Ld, L), g }; }); }
+
+function rk4(rho, H, ops, dt, rateFn, t) {
+  // rateFn(t) optionally rescales op 0's rate (time-local non-Markovian rate)
+  const at = (tt) => (rateFn ? ops.map((o, i) => (i === 0 ? { ...o, g: rateFn(tt) } : o)) : ops);
+  const k1 = lindbladRhs(rho, H, at(t));
+  const k2 = lindbladRhs(caxpy(ccopy(rho), k1, dt / 2), H, at(t + dt / 2));
+  const k3 = lindbladRhs(caxpy(ccopy(rho), k2, dt / 2), H, at(t + dt / 2));
+  const k4 = lindbladRhs(caxpy(ccopy(rho), k3, dt), H, at(t + dt));
+  const out = ccopy(rho);
+  caxpy(out, k1, dt / 6); caxpy(out, k2, dt / 3); caxpy(out, k3, dt / 3); caxpy(out, k4, dt / 6);
+  return out;
+}
+
+// Hermitian eigenvalues via the real symmetric embedding [[A, -B], [B, A]] (each eigenvalue appears twice)
+function jacobiSym(M, n) {
+  const a = Float64Array.from(M);
+  for (let sweep = 0; sweep < 60; sweep++) {
+    let off = 0;
+    for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) off += a[p * n + q] ** 2;
+    if (off < 1e-30) break;
+    for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) {
+      const apq = a[p * n + q];
+      if (Math.abs(apq) < 1e-300) continue;
+      const th = (a[q * n + q] - a[p * n + p]) / (2 * apq);
+      const t = Math.sign(th || 1) / (Math.abs(th) + Math.sqrt(th * th + 1));
+      const c = 1 / Math.sqrt(t * t + 1), s = t * c;
+      for (let k = 0; k < n; k++) {
+        const akp = a[k * n + p], akq = a[k * n + q];
+        a[k * n + p] = c * akp - s * akq; a[k * n + q] = s * akp + c * akq;
+      }
+      for (let k = 0; k < n; k++) {
+        const apk = a[p * n + k], aqk = a[q * n + k];
+        a[p * n + k] = c * apk - s * aqk; a[q * n + k] = s * apk + c * aqk;
+      }
+    }
+  }
+  const ev = []; for (let k = 0; k < n; k++) ev.push(a[k * n + k]);
+  return ev.sort((x, y) => x - y);
+}
+function hermEig(A) {
+  const n = A.n, m = 2 * n, M = new Float64Array(m * m);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const r = 0.5 * (A.re[i * n + j] + A.re[j * n + i]), im = 0.5 * (A.im[i * n + j] - A.im[j * n + i]);
+    M[i * m + j] = r; M[(i + n) * m + j + n] = r; M[i * m + j + n] = -im; M[(i + n) * m + j] = im;
+  }
+  const e = jacobiSym(M, m), out = [];
+  for (let k = 0; k < m; k += 2) out.push(0.5 * (e[k] + e[k + 1]));
+  return out;
+}
+
+function purity(r) { return ctrace(cmul(r, r))[0]; }
+function entropyOrNaN(r) {
+  const ev = hermEig(r);
+  if (ev[0] < -1e-9) return NaN;  // not a density matrix: reported, not repaired
+  return -ev.filter((x) => x > 1e-15).reduce((s, x) => s + x * Math.log(x), 0);
+}
+function bloch(r) { return [2 * r.re[1], -2 * r.im[1], r.re[0] - r.re[3]]; }  // <X> = 2 Re rho01, <Y> = -2 Im rho01 ... rho01 = (x - i y)/2
+function concurrenceX(r) {
+  // exact for X-shaped two-qubit states (nonzero only on diagonal and anti-diagonal), which local damping and
+  // dephasing preserve: C = 2 max(0, |r03| - sqrt(r11 r22), |r12| - sqrt(r00 r33))
+  const g = (i, j) => Math.hypot(r.re[i * 4 + j], r.im[i * 4 + j]);
+  const d = (i) => Math.max(r.re[i * 4 + i], 0);
+  return 2 * Math.max(0, g(0, 3) - Math.sqrt(d(1) * d(2)), g(1, 2) - Math.sqrt(d(0) * d(3)));
+}
+function partialTraceB(r) {  // 4x4 -> 2x2 keeping qubit A
+  const out = cm(2);
+  for (let i = 0; i < 2; i++) for (let k = 0; k < 2; k++) for (let j = 0; j < 2; j++) {
+    out.re[i * 2 + k] += r.re[(2 * i + j) * 4 + 2 * k + j]; out.im[i * 2 + k] += r.im[(2 * i + j) * 4 + 2 * k + j];
+  }
+  return out;
+}
+
+// Lorentzian reservoir: exact amplitude G(t) and time-local rate gamma(t) (src/nonmarkov.py)
+function Gnm(t, g0, lam) {
+  const disc = lam * lam - 2 * g0 * lam;
+  if (Math.abs(disc) < 1e-12) return Math.exp(-lam * t / 2) * (1 + lam * t / 2);
+  if (disc > 0) { const d = Math.sqrt(disc); return 0.5 * (1 + lam / d) * Math.exp(-(lam - d) * t / 2) + 0.5 * (1 - lam / d) * Math.exp(-(lam + d) * t / 2); }
+  const w = Math.sqrt(-disc); return Math.exp(-lam * t / 2) * (Math.cos(w * t / 2) + (lam / w) * Math.sin(w * t / 2));
+}
+function rateNm(t, g0, lam) { const h = 1e-6 * Math.max(1, t); return -2 * (Gnm(t + h, g0, lam) - Gnm(t - h, g0, lam)) / (2 * h) / Gnm(t, g0, lam); }
+
+function choiMinEig(propagate) {
+  // propagate(X) evolves an arbitrary 2x2 operator with the same (linear) dynamics
+  const C = cm(4);
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+    const E = cset(cm(2), i, j, 1), out = propagate(E);
+    for (let k = 0; k < 2; k++) for (let l = 0; l < 2; l++) {
+      C.re[(2 * i + k) * 4 + 2 * j + l] = out.re[k * 2 + l]; C.im[(2 * i + k) * 4 + 2 * j + l] = out.im[k * 2 + l];
+    }
+  }
+  return hermEig(C)[0];
+}
+
+if (typeof module !== "undefined") module.exports = { cm, cset, cmul, cdag, ckron, ctrace, eye, SM, SX, SY, SZ, I2, makeOps, rk4,
+  hermEig, purity, entropyOrNaN, bloch, concurrenceX, partialTraceB, Gnm, rateNm, choiMinEig, lindbladRhs };
+
+</script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const fmt = (x, d) => (Number.isFinite(x) ? x.toFixed(d) : "n/a");
+let series = null;
+
+function params() {
+  return { sys: $("sys").value, init: $("init").value, Om: +$("Om").value, De: +$("De").value, g1: +$("g1").value,
+    gp: +$("gp").value, res: $("res").value, lam: +$("lam").value, T: +$("tmax").value };
+}
+function initState(p) {
+  if (p.sys === "qubit") {
+    const r = cm(2);
+    if (p.init === "excited") cset(r, 1, 1, 1);
+    else if (p.init === "ground") cset(r, 0, 0, 1);
+    else if (p.init === "plus") { cset(r, 0, 0, 0.5); cset(r, 1, 1, 0.5); cset(r, 0, 1, 0.5); cset(r, 1, 0, 0.5); }
+    else { cset(r, 0, 0, 0.5); cset(r, 1, 1, 0.5); cset(r, 0, 1, 0, -0.5); cset(r, 1, 0, 0, 0.5); }
+    return r;
+  }
+  const a2 = { excited: 0.5, ground: 0.2, plus: 0.5, plusy: 0.8 }[p.init];
+  const a = Math.sqrt(a2), b = Math.sqrt(1 - a2), r = cm(4);
+  cset(r, 0, 0, a * a); cset(r, 3, 3, b * b); cset(r, 0, 3, a * b); cset(r, 3, 0, a * b);
+  return r;
+}
+function generator(p) {
+  if (p.sys === "qubit") {
+    const H = cm(2);
+    caxpy(H, SZ, -p.De / 2); caxpy(H, SX, p.Om / 2);
+    return { H, ops: makeOps([[SM, p.g1], [SZ, p.gp]]) };
+  }
+  return { H: cm(4), ops: makeOps([[ckron(SM, I2), p.g1], [ckron(I2, SM), p.g1], [ckron(SZ, I2), p.gp], [ckron(I2, SZ), p.gp]]) };
+}
+
+function simulate() {
+  const p = params(), n = 400, out = { t: [], pe: [], pur: [], third: [], rate: [], blochY: [], blochZ: [] };
+  let note = "";
+  const lorentz = p.res === "lorentz" && p.sys === "qubit";
+  if (p.res === "lorentz" && p.sys !== "qubit") note = "The Lorentzian reservoir is implemented for one qubit; two qubits use the Lindblad generator.";
+  if (lorentz && (p.Om !== 0 || p.gp !== 0 || p.De !== 0)) note = "Lorentzian reservoir: exact solution without drive or dephasing (Omega, Delta, gamma_phi ignored).";
+  if (p.sys === "two" && (p.Om !== 0 || p.De !== 0)) note = "Two qubits: local noise only (no drive), which keeps the state X-shaped so the concurrence formula used here is exact.";
+  if (lorentz && p.g1 <= 0) note = "Lorentzian reservoir needs gamma_0 = gamma_1 > 0.";
+  const r0 = initState(p);
+  let rho = ccopy(r0), propagate;
+  if (lorentz && p.g1 > 0) {
+    const apply = (X, t) => { const g = Gnm(t, p.g1, p.lam), Y = cm(2);
+      Y.re[3] = g * g * X.re[3]; Y.im[3] = g * g * X.im[3];
+      Y.re[0] = X.re[0] + (1 - g * g) * X.re[3]; Y.im[0] = X.im[0] + (1 - g * g) * X.im[3];
+      Y.re[1] = g * X.re[1]; Y.im[1] = g * X.im[1]; Y.re[2] = g * X.re[2]; Y.im[2] = g * X.im[2]; return Y; };
+    for (let k = 0; k <= n; k++) {
+      const t = p.T * k / n; rho = apply(r0, t);
+      record(out, rho, t, p); out.rate.push(k ? rateNm(t, p.g1, p.lam) / p.g1 : NaN);
+    }
+    propagate = (X) => apply(X, p.T);
+  } else {
+    const { H, ops } = generator(p), sub = Math.max(1, Math.ceil(p.T / n / 0.025)), dt = p.T / n / sub;
+    record(out, rho, 0, p);
+    for (let k = 1; k <= n; k++) { for (let s = 0; s < sub; s++) rho = rk4(rho, H, ops, dt, null, 0); record(out, rho, p.T * k / n, p); }
+    propagate = p.sys === "qubit" ? (X) => { let Y = X; for (let k = 0; k < n * sub; k++) Y = rk4(Y, H, ops, dt, null, 0); return Y; } : null;
+  }
+  out.final = rho; out.p = p; out.note = note;
+  out.choi = propagate ? choiMinEig(propagate) : NaN;
+  return out;
+}
+function record(out, rho, t, p) {
+  out.t.push(t);
+  if (rho.n === 2) {
+    out.pe.push(rho.re[3]); out.pur.push(purity(rho)); out.third.push(Math.hypot(rho.re[1], rho.im[1]));
+    const b = bloch(rho); out.blochY.push(b[1]); out.blochZ.push(b[2]);
+  } else {
+    out.pe.push(rho.re[15]); out.pur.push(purity(rho)); out.third.push(concurrenceX(rho));
+    const b = bloch(partialTraceB(rho)); out.blochY.push(b[1]); out.blochZ.push(b[2]);
+  }
+}
+
+function render() {
+  const s = series, p = s.p, r = s.final;
+  $("Omval").textContent = p.Om.toFixed(2); $("Deval").textContent = p.De.toFixed(2); $("g1val").textContent = p.g1.toFixed(2);
+  $("gpval").textContent = p.gp.toFixed(2); $("lamval").textContent = p.lam.toFixed(2); $("tval").textContent = p.T.toFixed(1);
+  const ev = hermEig(r);
+  $("status").textContent = s.note + (ev[0] < -1e-9 ? " The state has a negative eigenvalue: this evolution is not physical." : "");
+  $("o_pe").textContent = fmt(s.pe[s.pe.length - 1], 5);
+  const bA = bloch(r.n === 2 ? r : partialTraceB(r));
+  $("o_bloch").textContent = `(${fmt(bA[0], 3)}, ${fmt(bA[1], 3)}, ${fmt(bA[2], 3)})`;
+  $("o_pur").textContent = fmt(purity(r), 5);
+  const S = entropyOrNaN(r);
+  $("o_S").textContent = Number.isFinite(S) ? fmt(S, 5) : "n/a (not a density matrix)";
+  $("o_mineig").textContent = fmt(ev[0], 6);
+  $("o_tr").textContent = ctrace(r)[0] - 1 === 0 ? "0" : (ctrace(r)[0] - 1).toExponential(1);
+  $("o_choi").textContent = Number.isFinite(s.choi) ? fmt(s.choi, 6) : "n/a (two qubits)";
+  $("o_C").textContent = r.n === 4 ? fmt(concurrenceX(r), 5) : "n/a (one qubit)";
+  $("o_T").textContent = p.g1 > 0 ? `${fmt(1 / p.g1, 3)},  ${fmt(1 / (p.g1 / 2 + 2 * p.gp), 3)}` : "n/a (gamma_1 <= 0)";
+  const G2 = p.g1 / 2 + 2 * p.gp, sp = p.g1 > 0 ? (p.Om * p.Om * G2) / (p.g1 * (p.De * p.De + G2 * G2)) : NaN;
+  $("o_ss").textContent = p.sys === "qubit" && p.res === "markov" && p.g1 > 0 ? fmt(0.5 * sp / (1 + sp), 5) : "n/a";
+  const a2 = { excited: 0.5, ground: 0.2, plus: 0.5, plusy: 0.8 }[p.init], a = Math.sqrt(a2), b = Math.sqrt(1 - a2);
+  $("o_esd").textContent = p.sys === "two" && b > a && p.g1 > 0 ? fmt(-Math.log(1 - a / b) / p.g1, 4) : "n/a (none expected)";
+  const rates = s.rate.filter(Number.isFinite);
+  $("o_rate").textContent = rates.length ? fmt(Math.min(...rates) * p.g1, 3) : "n/a (Markovian)";
+  draw();
+}
+function draw() {
+  const s = series, cv = $("ts"), ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = "#ccc"; ctx.beginPath(); ctx.moveTo(30, 5); ctx.lineTo(30, H - 15); ctx.lineTo(W, H - 15); ctx.stroke();
+  const x = (t) => 30 + (t / s.p.T) * (W - 35), y = (v) => 5 + (1.1 - Math.max(-1.1, Math.min(1.1, v))) / 2.2 * (H - 20);
+  const line = (arr, col) => { ctx.strokeStyle = col; ctx.beginPath(); arr.forEach((v, i) => (i ? ctx.lineTo(x(s.t[i]), y(v)) : ctx.moveTo(x(s.t[i]), y(v)))); ctx.stroke(); };
+  ctx.strokeStyle = "#eee"; ctx.beginPath(); ctx.moveTo(30, y(0)); ctx.lineTo(W, y(0)); ctx.stroke();
+  line(s.pe, "#222"); line(s.pur, "#c0392b"); line(s.third, "#2a6bb3");
+  if (s.rate.some(Number.isFinite)) line(s.rate.map((v) => (Number.isFinite(v) ? v : 0)), "#2e8b57");
+  const b = $("bl"), bc = b.getContext("2d"), R = 100, cx = 115, cy = 115;
+  bc.clearRect(0, 0, 230, 230);
+  bc.strokeStyle = "#bbb"; bc.beginPath(); bc.arc && bc.arc(cx, cy, R, 0, 2 * Math.PI); bc.stroke();
+  bc.strokeStyle = "#222"; bc.beginPath();
+  s.blochY.forEach((v, i) => (i ? bc.lineTo(cx + R * v, cy - R * s.blochZ[i]) : bc.moveTo(cx + R * v, cy - R * s.blochZ[i])));
+  bc.stroke();
+}
+function update() { series = simulate(); render(); }
+for (const id of ["sys", "init", "Om", "De", "g1", "gp", "res", "lam", "tmax"]) $(id).addEventListener("input", update);
+update();
+</script>
+</body>
+</html>
