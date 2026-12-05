@@ -52,7 +52,8 @@ checked on the map itself rather than on states. A reservoir with memory shows p
 maps that are not completely positive, which no Lindblad equation can produce.
 
 Each project folder has a README with the story of the project and `writeup.md` with all the details and numbers.
-The physics background is in `theory.md` and the derivations in `derivation.md`. The code is in `src/` (`run_all.py` reruns everything), tests in `tests/`, cross-checks that
+The physics background is in `theory.md` and the derivations in `derivation.md`, and there's a PDF in `report/` that
+puts it all together. The code is in `src/` (`run_all.py` reruns everything), tests in `tests/`, cross-checks that
 don't use my main code in `validation/`, the output data in `results/` and `figures/`, a notebook, and a small
 interactive HTML page. Each project runs on its own with Python 3.12, NumPy, SciPy and Matplotlib:
 

@@ -68,7 +68,7 @@ states. See `writeup.md`.
 ## Files
 
 `theory.md`, `derivation.md`, `writeup.md` (what I did, results, what went wrong), `solutions.md` (answers to the
-notebook exercises), `references.bib`, `src/`, `tests/`, `configs/`, `validation/`, `notebooks/`, `interactive/`,
+notebook exercises), `references.bib`, `report/technical_report.pdf`, `src/`, `tests/`, `configs/`, `validation/`, `notebooks/`, `interactive/`,
 `figures/`, `results/`.
 
 ## References

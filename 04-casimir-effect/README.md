@@ -35,6 +35,7 @@ limiting factor in floating point is the cancellation between two huge numbers, 
 | `derivation.md` | Action to field equation, modes, canonical quantization, regulated sums, force, Euler-Maclaurin, zeta, sharp cutoff, EM plates, Abel-Plana |
 | `writeup.md` | Methods, experiments E1-E8, results with numbers from `results/`, and what went wrong along the way |
 | `solutions.md` | Practice questions and my answers |
+| `report/technical_report.pdf` | Theory, derivations and write-up in one document |
 | `src/` | `casimir.py` (physics and numerics), `experiments.py`, `figures.py`, `run_all.py`, `interface.py` |
 | `tests/` | 27 unit tests |
 | `validation/` | Abel-Plana cross-check and JavaScript core check |
