@@ -1,4 +1,4 @@
-"""Small public interface (bands, open-chain spectra, winding number) so the model can be tested from outside.
+"""Thin wrapper (bands, open-chain spectra, winding number) so the tests can poke the model with any parameters.
 The experiments use the same functions."""
 
 from __future__ import annotations

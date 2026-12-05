@@ -1,8 +1,7 @@
-"""Figures for Project 05 (PNG and SVG) and figures/figure_questions.json."""
+"""Figures for Project 05 (PNG and SVG)."""
 
 from __future__ import annotations
 
-import json
 import math
 from pathlib import Path
 
@@ -18,14 +17,12 @@ plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.righ
                      "savefig.bbox": "tight", "legend.frameon": False})
 COLORS = plt.get_cmap("viridis")
 TC = exact.TC
-QUESTIONS: dict[str, str] = {}
 
 
 def _save(fig, out: Path, name: str, question: str) -> None:
     for ext in ("png", "svg"):
         fig.savefig(out / f"{name}.{ext}")
     plt.close(fig)
-    QUESTIONS[f"{name}.png"] = question
 
 
 def _lc(i: int, n: int):
@@ -310,4 +307,3 @@ def make_all(data: dict, out: Path, probs: dict) -> None:
     snapshots(data["snapshots"], out)
     field(data["field"], out)
     equilibration(data["equilibration"], out)
-    (out / "figure_questions.json").write_text(json.dumps(QUESTIONS, indent=1))

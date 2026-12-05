@@ -1,6 +1,6 @@
 # Solutions to the notebook exercises
 
-Numbers are from the third production run (`experiment_results/`). $J = k_B = 1$, $T_c = 2.269185$.
+Numbers are from the third full run (`experiment_results/`). $J = k_B = 1$, $T_c = 2.269185$.
 
 ## 1. Fixed-order sweeps: stationary but not ergodic
 

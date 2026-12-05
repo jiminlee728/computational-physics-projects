@@ -1,8 +1,7 @@
-"""Figures for Project 06 (PNG and SVG) and figures/figure_questions.json."""
+"""Figures for Project 06 (PNG and SVG)."""
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import matplotlib
@@ -14,14 +13,12 @@ import numpy as np  # noqa: E402
 plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False, "figure.dpi": 130,
                      "savefig.bbox": "tight", "legend.frameon": False})
 CM = plt.get_cmap("viridis")
-QUESTIONS: dict[str, str] = {}
 
 
 def _save(fig, out: Path, name: str, q: str) -> None:
     for ext in ("png", "svg"):
         fig.savefig(out / f"{name}.{ext}")
     plt.close(fig)
-    QUESTIONS[f"{name}.png"] = q
 
 
 def _c(i, n):
@@ -186,4 +183,3 @@ def make_all(data, out: Path) -> None:
     channels(data["channels"], out)
     non_markovian(data["non_markovian"], out)
     numerics(data["numerics"], out)
-    (out / "figure_questions.json").write_text(json.dumps(QUESTIONS, indent=1))

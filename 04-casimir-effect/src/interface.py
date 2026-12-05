@@ -1,4 +1,4 @@
-"""Small public interface for testing the mode sums from outside with arbitrary parameters. The experiments call
+"""Thin wrapper so the tests can call the mode sums with any parameters. The experiments call
 the same functions in casimir.py.
 Units hbar = c = 1."""
 

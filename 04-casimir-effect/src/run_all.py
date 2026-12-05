@@ -26,8 +26,7 @@ STEPS = ("modes", "divergence", "cutoff", "separation", "methods", "precision", 
 def check(name: str, category: str, metric: str, measured: float, threshold: float, ok: bool | None = None) -> dict:
     passed = (measured <= threshold) if ok is None else ok
     return {"name": name, "category": category, "metric": metric, "measured": float(measured),
-            "threshold": float(threshold), "passed": bool(passed and np.isfinite(measured)), "executed": True,
-            "evidence_ref": "results/metrics.json"}
+            "threshold": float(threshold), "passed": bool(passed and np.isfinite(measured))}
 
 
 def main() -> None:

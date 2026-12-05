@@ -1,4 +1,4 @@
-"""Small public interface to the solvers, used for testing them from outside with arbitrary barriers and packets.
+"""Thin wrapper around the solvers so I can call them with any barrier and packet (the tests use this).
 The experiments go through the same propagators."""
 
 from __future__ import annotations

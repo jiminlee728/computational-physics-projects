@@ -42,8 +42,8 @@ mistakes in how I had set up the checks or the convergence tests, not in the phy
 
 The physics background is in `theory.md` and the derivations the code depends on (free packet, barrier
 transmission, transfer matrix, why a packet transmits the bandwidth average, resonance lifetime, the numerical
-schemes and the absorbing boundary) are in `derivation.md`. `report/technical_report.pdf` has all of it in one
-document. The code is in `src/`, with unit tests in `tests/` and independent cross-checks in `validation/`. The
+schemes and the absorbing boundary) are in `derivation.md`.
+The code is in `src/`, with unit tests in `tests/` and independent cross-checks in `validation/`. The
 notebook in `notebooks/` walks through the main calculations, and `interactive/interactive_lab.html` is a small
 browser version you can play with (just open the file).
 

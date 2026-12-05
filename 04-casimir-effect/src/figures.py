@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import json
 import math
 from pathlib import Path
 
@@ -19,7 +18,6 @@ plt.rcParams.update({"font.size": 9, "axes.labelsize": 9, "legend.fontsize": 8, 
 COL = {"dirichlet": "#1f5f8b", "neumann": "#6a51a3", "mixed": "#b5541c", "periodic": "#2c7a4b",
        "exp": "#1f5f8b", "gauss": "#b5541c", "sharp": "#777777"}
 AN = {"color": "0.45", "ls": "--", "lw": 0.9}
-QUESTIONS: dict[str, str] = {}
 
 
 def save(fig: plt.Figure, out: Path, name: str, question: str) -> None:
@@ -27,7 +25,6 @@ def save(fig: plt.Figure, out: Path, name: str, question: str) -> None:
     fig.savefig(out / f"{name}.png")
     fig.savefig(out / f"{name}.svg")
     plt.close(fig)
-    QUESTIONS[f"{name}.png"] = question
 
 
 def make_all(d: dict, out: Path) -> None:
@@ -199,5 +196,4 @@ def make_all(d: dict, out: Path) -> None:
     ax.legend(frameon=False)
     save(fig, out, "em_pressure_si", "What pressure do ideal parallel plates feel between 10 nm and 10 um?")
 
-    (out / "figure_questions.json").write_text(json.dumps(QUESTIONS, indent=1))
     _ = math

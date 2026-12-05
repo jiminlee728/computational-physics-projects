@@ -1,4 +1,4 @@
-"""Independent checks (validation role). Imports nothing from src/; reads the recorded results.
+"""Independent cross-checks. Imports nothing from src/; reads the recorded results.
 
 1. Optical Bloch equations: the driven, damped qubit written as three real ODEs for (<X>, <Y>, <Z>) and integrated with
    scipy's DOP853. A different formulation (no density matrix, no superoperator) of the same physics.

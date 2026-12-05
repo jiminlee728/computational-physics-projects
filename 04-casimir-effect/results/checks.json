@@ -5,9 +5,7 @@
   "metric": "max relative error of the lowest 5 frequencies from an independent finite-difference Laplacian, N = 3200, all four boundary conditions",
   "measured": 4.01594496390878e-06,
   "threshold": 1e-05,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "mode_frequencies_fd_order",
@@ -15,9 +13,7 @@
   "metric": "min observed order of the FD spectra (expect 2)",
   "measured": 1.9999899248660191,
   "threshold": 1.9,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "unregularized_divergence",
@@ -25,9 +21,7 @@
   "metric": "|slope of log E_N vs log N - 2| (no regulator)",
   "measured": 0.0001244864898120035,
   "threshold": 0.001,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "reference_subtraction",
@@ -35,9 +29,7 @@
   "metric": "|Delta E(eps = 1e-3 a) a + pi/24| after subtracting the same-regulated continuum",
   "measured": 6.459638443589988e-08,
   "threshold": 1e-06,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "cutoff_order",
@@ -45,9 +37,7 @@
   "metric": "min over regulators/bcs of the observed order in eps (expect 2)",
   "measured": 1.9997933607320657,
   "threshold": 1.95,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "regulator_independence",
@@ -55,9 +45,7 @@
   "metric": "max |Delta E_exp - Delta E_gauss| a after Richardson extrapolation (3 bcs)",
   "measured": 4.952260823642973e-11,
   "threshold": 1e-09,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "separation_energy",
@@ -65,9 +53,7 @@
   "metric": "max |Delta E / Delta E_analytic - 1| over 9 separations x 3 bcs (Richardson in eps)",
   "measured": 1.0388009341610882e-09,
   "threshold": 1e-07,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "separation_force",
@@ -75,9 +61,7 @@
   "metric": "max |F / F_analytic - 1| (mode-by-mode derivative)",
   "measured": 7.2628880687375386e-09,
   "threshold": 1e-07,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "energy_force_relation",
@@ -85,9 +69,7 @@
   "metric": "max |F_finite_difference / F_mode_derivative - 1| at eps = 0.05 a",
   "measured": 1.8962609260597674e-12,
   "threshold": 1e-08,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "separation_scaling",
@@ -95,9 +77,7 @@
   "metric": "max |slope + 1| (energy) and |slope + 2| (force)",
   "measured": 4.440892098500626e-16,
   "threshold": 1e-06,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "euler_maclaurin_vs_sum",
@@ -105,9 +85,7 @@
   "metric": "max |Euler-Maclaurin (order 8) / mode sum - 1| at eps = 0.05 a",
   "measured": 2.1433921304492287e-10,
   "threshold": 1e-08,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "zeta_continuation",
@@ -115,9 +93,7 @@
   "metric": "max |zeta-continued value / analytic - 1|",
   "measured": 0.0,
   "threshold": 1e-12,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "sharp_cutoff_nonconvergence",
@@ -125,9 +101,7 @@
   "metric": "spread of Delta E a for a sharp cutoff over eps in [0.002, 0.01] (must be large: no limit)",
   "measured": 184.74012231858978,
   "threshold": 1.0,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "precision_consistency",
@@ -135,9 +109,7 @@
   "metric": "max |float64 - mpmath| a at eps >= 0.1 a",
   "measured": 6.106226635438361e-16,
   "threshold": 1e-12,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "extended_precision",
@@ -145,9 +117,7 @@
   "metric": "max error of the 40-digit mode sum vs the 60-digit identity",
   "measured": 2.2056600723912984e-35,
   "threshold": 1e-20,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "em_pressure",
@@ -155,9 +125,7 @@
   "metric": "|P / (-pi^2/240 a^4) - 1| (Richardson in eps)",
   "measured": 2.958792100216101e-10,
   "threshold": 1e-06,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "em_energy",
@@ -165,9 +133,7 @@
   "metric": "|E/A / (-pi^2/720 a^3) - 1| (Richardson in eps)",
   "measured": 9.865541716891357e-11,
   "threshold": 1e-06,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "em_order",
@@ -175,9 +141,7 @@
   "metric": "|observed order of the EM pressure error in eps - 2|",
   "measured": 0.0002075620017150115,
   "threshold": 0.05,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "em_separation_scaling",
@@ -185,9 +149,7 @@
   "metric": "|slope of log|P| vs log a + 4| (10 nm - 10 um)",
   "measured": 4.4782844099700014e-11,
   "threshold": 1e-06,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "em_si_value",
@@ -195,8 +157,6 @@
   "metric": "|P(1 um) / (-1.3001e-3 Pa) - 1| (SI via hbar c)",
   "measured": 1.9823752062997357e-05,
   "threshold": 0.001,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  }
 ]

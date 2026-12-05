@@ -1,7 +1,7 @@
 """Runs experiments E1-E7 of Project 05 and writes results/experiment_results, figures/,
 results/metrics.json and results/checks.json. Configuration: PROJECT_CONFIG or configs/default.json.
 
-All thresholds below were fixed before the production run. Where a check compares a finite-size estimate with an
+All thresholds below were set before the big run. Where a check compares a finite-size estimate with an
 L -> infinity exact value, the tolerance is 3 standard errors plus a stated allowance for corrections to scaling."""
 
 from __future__ import annotations
@@ -28,8 +28,7 @@ DATA, FIG = RES / "experiment_results", ROOT / "figures"
 def check(name: str, category: str, metric: str, measured: float, threshold: float, ok: bool | None = None) -> dict:
     passed = (measured <= threshold) if ok is None else ok
     return {"name": name, "category": category, "metric": metric, "measured": float(measured),
-            "threshold": float(threshold), "passed": bool(passed and np.isfinite(measured)), "executed": True,
-            "evidence_ref": "results/metrics.json"}
+            "threshold": float(threshold), "passed": bool(passed and np.isfinite(measured))}
 
 
 def main() -> None:

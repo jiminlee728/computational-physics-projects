@@ -1,4 +1,4 @@
-"""Small public interface for testing the simulator from outside with arbitrary generators and states."""
+"""Thin wrapper so the tests can run the simulator with any generator and state."""
 
 from __future__ import annotations
 

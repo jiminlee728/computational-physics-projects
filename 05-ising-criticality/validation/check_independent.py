@@ -1,4 +1,4 @@
-"""Independent checks (validation role). Imports nothing from src/.
+"""Independent cross-checks. Imports nothing from src/.
 
 Kaufman (1949) gives the partition function of the L x L periodic Ising model exactly (Ferdinand and Fisher 1969):
     Z = 1/2 (2 sinh 2K)^{L^2/2} (Z1 + Z2 + Z3 + Z4),

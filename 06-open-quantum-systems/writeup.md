@@ -1,9 +1,9 @@
-# Open quantum systems: methods, results and development record
+# Open quantum systems project: what I did and what I found
 
-This file collects the methods, the results and the development record of the project. The physics is in
-`theory.md` and the derivations in `derivation.md`.
+These are my notes for the project, written after the final run. The physics is in `theory.md` and the derivations
+in `derivation.md`.
 
-## Methods
+## Setup
 
 ### Code
 
@@ -12,23 +12,23 @@ This file collects the methods, the results and the development record of the pr
 | `src/lindblad.py` | operators and conventions, vectorization, Lindblad right-hand side and Liouvillian, exact propagation (`expm`), RK4 with an optional time-dependent rate, steady state, purity, entropy, Bloch vector, partial trace, concurrence, fidelity, Choi matrix, channel diagnostics, Kraus reconstruction, standard Kraus channels |
 | `src/nonmarkov.py` | Lorentzian reservoir: exact amplitude $G(t)$ and its derivative, time-local rate, exact map, pseudomode embedding, TCL integration, channel and intermediate-map superoperators, trace distance and BLP measure |
 | `src/experiments.py` | experiments E1 to E7 (below) and the QuTiP comparison |
-| `src/run_all.py` | runs the experiments, writes `results/`, evaluates 24 checks with thresholds fixed in the code |
-| `src/figures.py` | seven figures and their questions |
-| `src/interface.py` | two public functions (`evolve`, `concurrence`) for testing the simulator from outside |
+| `src/run_all.py` | runs the experiments, writes `results/`, evaluates 24 checks (thresholds are in the code) |
+| `src/figures.py` | seven figures |
+| `src/interface.py` | two functions (`evolve`, `concurrence`) that the tests call |
 | `validation/check_independent.py` | three checks that import nothing from `src/` |
 | `validation/js_core_check.py` | the browser engine against the Python code |
-| `interactive/` | browser engine (`lab_core.js`) and page template |
+| `interactive/` | browser engine (`lab_core.js`) and the page |
 
-The simulator is plain NumPy and SciPy. QuTiP (version recorded in `results/experiment_results/numerics.json`) is used only as an
-independent comparison and is imported inside a try block. If it were missing, the comparison check would record NaN
-and fail; it is not skipped.
+The simulator itself is plain NumPy and SciPy. I only use QuTiP (version in `results/experiment_results/numerics.json`)
+as an outside comparison, imported inside a try block. If it's missing, the comparison check records NaN and fails
+instead of being quietly skipped.
 
 **Propagation.** For a time-independent generator, `evolve` computes $P = e^{\mathcal L\,\Delta t}$ once for a uniform time grid and
 applies it repeatedly; for a non-uniform grid it computes $e^{\mathcal Lt}$ directly at each time. The error is round-off accumulated over the
-grid, about $10^{-15}$ per step. RK4 is used for the time-dependent rate of the non-Markovian model and as a cross-check of
-`expm`. Its order is measured, not assumed.
+grid, about $10^{-15}$ per step. I use RK4 for the time-dependent rate of the non-Markovian model and as a cross-check of
+`expm`, and I measure its order instead of assuming it.
 
-**No repair of states.** No function clips eigenvalues, renormalizes traces or symmetrizes a state after evolution.
+**No fixing up states.** I made a rule that no function clips eigenvalues, renormalizes traces or symmetrizes a state after evolution.
 `entropy` raises an error for a matrix with an eigenvalue below $-10^{-10}$; `kraus_from_choi` raises for a Choi matrix
 that is not positive. The only symmetrization, $\frac12(C + C^\dagger)$ before `eigvalsh`, removes round-off antisymmetry from an
 exactly Hermitian matrix and is applied to the Choi matrix of the map, not to states.
@@ -45,13 +45,13 @@ exactly Hermitian matrix and is applied to the Choi matrix of the map, not to st
 | E6 | Lorentzian reservoir, weak ($\gamma_0 = 1$, $\lambda = 10$) and strong ($\gamma_0 = 1$, $\lambda = 0.2$) coupling: exact, pseudomode (two and three mode levels), TCL by RK4, rate, Choi of $\Phi(t)$ and $\Phi(t, t-0.05)$, BLP | $t \le 15$ |
 | E7 | numerics: RK4 order against `expm`, superoperator against matrix form, QuTiP on a random three-level generator | 50 to 800 steps |
 
-All parameters are in `configs/default.json`. Randomness enters only through the seeded random states and generators of
+All parameters are in `configs/default.json`. Randomness only comes in through the seeded random states and generators of
 E7 and the unit tests.
 
 ### Checks
 
-`src/run_all.py` evaluates 24 checks. The thresholds were set from the expected size of round-off, discretization or
-formula limitations before the production run, and none was changed afterwards.
+`src/run_all.py` evaluates 24 checks. I set the thresholds from the expected size of round-off, discretization or
+formula limitations before the final run, and didn't change any of them afterwards.
 
 * **Closed forms, at round-off level ($10^{-12}$ to $10^{-10}$):** amplitude damping, Kraus equivalence, $T_1$ and $T_2$ fits,
   closed-system Rabi formula and purity, steady state, Liouvillian spectrum, trace preservation, Kraus from Choi,
@@ -63,61 +63,61 @@ formula limitations before the production run, and none was changed afterwards.
   $-10^{-6}$; RK4 order $\ge 3.9$; $T_2 \le 2T_1$ in every case; the strong-coupling run shows negative rates, BLP $> 0$, a
   non-CP intermediate map and a CP full map, and the weak-coupling run shows none of these.
 
-The TCL equation is integrated only in the weak-coupling regime. At strong coupling $\gamma(t)$ diverges where $G(t) = 0$,
-and integrating through the poles would test the integrator's handling of singularities rather than the physics. The
-strong-coupling dynamics is instead obtained from the exact solution and the pseudomode, which agree to $10^{-15}$.
+I only integrate the TCL equation in the weak-coupling regime. At strong coupling $\gamma(t)$ diverges where $G(t) = 0$,
+and integrating through the poles would test the integrator's handling of singularities rather than the physics. For
+strong coupling I use the exact solution and the pseudomode instead, which agree to $10^{-15}$.
 
-### Independent validation
+### Independent cross-checks
 
-Three routes in `validation/check_independent.py` share no code with `src/`:
+`validation/check_independent.py` has three checks that share no code with `src/`:
 
 1. the optical Bloch equations, three real ODEs for $(x, y, z)$ integrated by DOP853, for all six driven cases;
 2. quantum-jump trajectories (4000, $dt = 0.002$), whose average must match the recorded excited population within
    4.5 standard errors at every time (about 5000 comparisons, so the expected maximum of $|z|$ is near 4);
 3. Talbot inversion of $\hat G(s)$ at 30 digits for the non-Markovian amplitude.
 
-In addition, `src/interface.py` was tested from outside with randomly drawn generators and states, against a
-real-valued ODE form of the Lindblad equation and a 40-digit concurrence. The same test rejects six deliberately
-broken versions of the engine (wrong anticommutator sign, missing factor 1/2, $L\otimes L$ for $\bar L\otimes L$, wrong commutator
-sign, Euler instead of exact propagation, concurrence without spin flip). The $L\otimes L$ error is only caught because the
-random generators use complex jump operators.
+I also tested `src/interface.py` with random generators and states, against a real-valued ODE form of the Lindblad
+equation and a 40-digit concurrence. To make sure that test actually catches things, I broke the engine on purpose six
+different ways and checked it fails every time (wrong anticommutator sign, missing factor 1/2, $L\otimes L$ for $\bar L\otimes L$, wrong commutator
+sign, Euler instead of exact propagation, concurrence without spin flip). Fun fact: the $L\otimes L$ error is only caught because the
+random generators use complex jump operators. With real ones it would have slipped through.
 
-### Development record
+### Things that went wrong
 
-The following problems were found and corrected during development, before the production run. They are listed because
-each is a plausible mistake for anyone writing such a simulator.
+I hit these while writing the code, before the final run. Most of them are mistakes I'd expect anyone writing a
+simulator like this to make at least once.
 
-1. **Basis convention.** An early version used $\sigma_-$ written as $|1\rangle\langle0|$ while describing $|0\rangle$ as the excited state in
-   a comment; the operator then raised the energy in the code's own labeling. The basis was fixed to $|0\rangle$ = ground
-   throughout, and the sign of the coherence rotation ($e^{+i\omega t}$ for $H = -\frac\omega2Z$) was rederived. An analytic
-   reference used for testing had the opposite sign at first and was corrected in the same way.
-2. **Non-linear "exact" map.** The first exact solution of the non-Markovian model set $\rho_{00}(t) = 1 - |G|^2\rho_{11}(0)$, which
+1. **Basis convention.** An early version of mine used $\sigma_-$ written as $|1\rangle\langle0|$ while describing $|0\rangle$ as the excited state in
+   a comment; so the operator was actually raising the energy in the code's own labeling. I fixed $|0\rangle$ = ground
+   everywhere and rederived the sign of the coherence rotation ($e^{+i\omega t}$ for $H = -\frac\omega2Z$). My analytic
+   reference in the tests had the opposite sign at first too, and I fixed it the same way.
+2. **Non-linear "exact" map.** My first exact solution of the non-Markovian model set $\rho_{00}(t) = 1 - |G|^2\rho_{11}(0)$, which
    is correct for normalized inputs but not linear. Its Choi matrix, built from non-normalized basis operators, then had
    a negative eigenvalue. Written as $\rho_{00} + (1 - |G|^2)\rho_{11}$, the map is linear and its Choi matrix is positive.
 3. **Concurrence precision.** A double-precision reference used for testing and the project's implementation differed by
    up to $6\times10^{-9}$ for rank-deficient states. Both were right to their precision: the square roots of zero eigenvalues
-   amplify round-off. The reference was moved to 40 digits; the tolerance was set to $10^{-7}$ before any project result
-   was compared with it.
-4. **QuTiP 5 interface.** The comparison first called `mesolve` with positional collapse operators and `qutip.Options`,
+   amplify round-off. I moved the reference to 40 digits and set the tolerance to $10^{-7}$ before comparing any project result
+   with it.
+4. **QuTiP 5 interface.** My comparison first called `mesolve` with positional collapse operators and `qutip.Options`,
    the QuTiP 4 interface; QuTiP 5 rejects this. It now passes `c_ops` and `options` as keywords.
 5. **Overflow in $G(t)$.** The $\cosh/\sinh$ form of $G$ overflows to $\infty\cdot 0$ for $\lambda t \gg 1$ (the Markov-limit unit test, $\lambda = 1000$, $t = 5$).
    $G$ is now written as a sum of decaying exponentials, which is the same function without overflow.
-6. **Interactive page speed.** The first page integrated with RK4 steps of 0.005 and took about 3 s per slider movement. A
+6. **Slow interactive page.** The first version integrated with RK4 steps of 0.005 and took about 3 s per slider movement. A
    step of at most 0.025 changes the state by less than $10^{-8}$ in the most demanding slider setting and takes about
    20 ms.
 
 ## Results
 
-All numbers below are from the production run (`experiment_results/*.json`, `experiment_results/checks.json`,
+All numbers below are from the final run (`experiment_results/*.json`, `experiment_results/checks.json`,
 `experiment_results/metrics.json`) and from `validation/`. The run took 20 s on two cores; 24 of 24 checks passed. Theory: theory.md; derivations: derivation.md.
 
-### What is being tested
+### What I'm actually testing
 
-Most results in this project have closed forms. The point of the computation is therefore not to discover the decay
-laws but to establish that a general-purpose simulator, which knows nothing about those forms, reproduces them to
+Most results here have closed forms, so the point isn't to discover the decay laws. It's to show that a
+general-purpose simulator, which knows nothing about those forms, reproduces them to
 round-off, and then to use the same simulator where closed forms are less transparent: driven dynamics, two-qubit
-entanglement, the structure of maps, and the non-Markovian model. Agreement at the $10^{-15}$ level is the expected
-outcome of a correct implementation; anything worse needs an explanation, and the analysis gives one where it occurs.
+entanglement, the structure of maps, and the non-Markovian model. Agreement at the $10^{-15}$ level is what a correct
+implementation should give; anything worse needs an explanation, and I try to give one wherever it happens.
 
 ### Amplitude damping and dephasing
 
@@ -128,20 +128,20 @@ $2.1\times10^{-10}$. The QuTiP difference is the largest of these and is set by 
 relative tolerance $10^{-11}$ accumulated over 121 output times, not by a disagreement in the equation. The trace stays 1
 to $6.7\times10^{-16}$. A straight-line fit of $\ln\rho_{11}$ gives $T_1 = 1/\gamma_1$ to machine precision.
 
-Purity is not monotonic. It falls from 0.985 to a minimum of 0.673 at $t = 0.70$ as the populations mix, and rises again
+Something I didn't expect at first: purity is not monotonic. It falls from 0.985 to a minimum of 0.673 at $t = 0.70$ as the populations mix, and rises again
 to 0.997 at $t = 6$ as the state approaches the pure ground state; the entropy rises from 0.044 to 0.509 and falls again
 (`amplitude_damping.png`). Amplitude damping is a
 non-unital channel, and for such channels purity is not a measure of how much noise has acted.
 
 For twelve combinations of $\gamma_1 \in \{0.2, 0.5, 1\}$ and $\gamma_\phi \in \{0, 0.1, 0.3, 1\}$, $T_2$ fitted from the decay of $|\rho_{01}(t)|$ agrees
 with $1/(\gamma_1/2 + 2\gamma_\phi)$ to a relative $9.5\times10^{-15}$, and $T_2 \le 2T_1$ in all cases, with equality for $\gamma_\phi = 0$
-(`dephasing_T2.png`). The Ramsey signal $\langle X\rangle(t)$, detuned by 3, shows the same envelope. The two processes were first
-implemented and checked separately; the relation then holds without any adjustment, which is a direct check of the
+(`dephasing_T2.png`). The Ramsey signal $\langle X\rangle(t)$, detuned by 3, shows the same envelope. I implemented and checked the two processes
+separately first, and the relation then holds without any adjustment, which is a direct check of the
 convention $\mathcal D[Z]$ with rate $\gamma_\phi$ and $T_\phi = 1/(2\gamma_\phi)$.
 
 ### The driven, damped qubit
 
-Six cases were run to $t = 30$ (`rabi.png`). Without dissipation, the excited population follows
+I ran six cases to $t = 30$ (`rabi.png`). Without dissipation, the excited population follows
 $(\Omega/W)^2\sin^2(Wt/2)$ to $3.5\times10^{-14}$ and the purity stays 1 to $1.1\times10^{-13}$; at $\Delta = 1.5$ the oscillation is incomplete, as
 expected. With damping, the steady excited population from the null vector of $\mathcal L$ agrees with the optical Bloch formula
 to $2.2\times10^{-16}$ in all four dissipative cases:
@@ -197,13 +197,12 @@ each map to $10^{-15}$ and satisfy completeness to $1.3\times10^{-15}$. All four
 A generator with $\gamma = -0.3$ is not of Lindblad form. Its maps preserve the trace exactly, as the algebra says they
 must, but their Choi matrices have negative eigenvalues: $-0.030$ at $t = 0.1$, $-0.34$ at $t = 1$ and $-1.21$ at $t = 3$. The
 first number agrees with the first-order estimate $|\gamma|t = 0.03$ (derivation.md, Section 2). Applied to a state, the
-same map produces a matrix with eigenvalue $-0.33$ at $t = 1$. The project reports this as a violation; it does not
-clip the eigenvalue, and `entropy` refuses such a matrix.
+same map produces a matrix with eigenvalue $-0.33$ at $t = 1$. I report this as a violation instead of clipping the
+eigenvalue, and `entropy` refuses such a matrix.
 
 ### The non-Markovian extension
 
-This part is kept separate from the Markovian core, and its results are validated independently of the Lindblad
-code. In the weak-coupling regime ($\gamma_0 = 1$, $\lambda = 10$) the exact solution, the pseudomode embedding (two and three mode
+I kept this part separate from the Markovian core and checked it independently of the Lindblad code. In the weak-coupling regime ($\gamma_0 = 1$, $\lambda = 10$) the exact solution, the pseudomode embedding (two and three mode
 levels) and RK4 integration of the time-local master equation agree to $3\times10^{-15}$, $1\times10^{-15}$ and $8\times10^{-15}$. The rate
 $\gamma(t)$ starts at 0, rises within about $1/\lambda$, and stays positive (its smallest grid value, 0.22, is at the first time step).
 The population is indistinguishable from $e^{-\gamma_0t}$ on the scale of `non_markovian.png`, and the BLP measure is zero.
@@ -211,10 +210,10 @@ The population is indistinguishable from $e^{-\gamma_0t}$ on the scale of `non_m
 In the strong-coupling regime ($\lambda = 0.2$) the excited population falls to zero at $t \approx 6.3$ and revives to 0.123
 at $t = 10.48$. Exact solution and pseudomode agree to $2.4\times10^{-15}$. The time-local rate is negative on 28 % of the
 grid and diverges at the zeros of $G(t)$; the grid minimum of $-121$ only reflects how close a grid point happens to fall
-to a pole, which is why the TCL equation was integrated only for weak coupling. The trace distance between the evolved
+to a pole, which is why I only integrated the TCL equation for weak coupling. The trace distance between the evolved
 $|1\rangle$ and $|0\rangle$ increases during the revival, giving a BLP measure of 0.123. The full map $\Phi(t)$ remains completely
 positive (smallest Choi eigenvalue $-2.8\times10^{-16}$, round-off), while the intermediate map $\Phi(t, t - 0.05)$ has a Choi
-eigenvalue as low as $-2.04$ during the revival: the dynamics is physical but not CP-divisible. A Talbot inversion of
+eigenvalue as low as $-2.04$ during the revival: the dynamics is physical but not CP-divisible. This was my favourite result of the project. A Talbot inversion of
 $\hat G(s)$ at 30 digits reproduces the recorded population in both regimes to $2\times10^{-16}$.
 
 ### Numerical method
@@ -226,8 +225,8 @@ $1.4\times10^{-12}$.
 
 ### Limitations
 
-* The Markovian generators are given, not derived from a system-bath model; the regime of validity of each (weak
-  coupling, broad bath, secular approximation) is asserted, not tested.
+* I take the Markovian generators as given instead of deriving them from a system-bath model, so the regime of
+  validity of each (weak coupling, broad bath, secular approximation) is assumed, not tested.
 * Only zero-temperature baths except for the thermal channel example; constant rates.
 * The non-Markovian model is a single exactly solvable case with one excitation. Its conclusions about
   CP-divisibility and information backflow are specific to it, although the diagnostics are general.

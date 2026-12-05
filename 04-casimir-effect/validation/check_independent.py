@@ -1,4 +1,4 @@
-"""Independent checks (validation role). Imports nothing from src/. Uses the Abel-Plana formula, which needs no
+"""Independent cross-checks. Imports nothing from src/. Uses the Abel-Plana formula, which needs no
 regulator at all, and an independent finite-difference energy-force check on the recorded data.
 
 Abel-Plana (f analytic and suitably bounded in the right half-plane):

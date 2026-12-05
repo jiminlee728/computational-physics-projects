@@ -47,8 +47,8 @@ That, the choices I made after a dry run, and all the other numbers are in `writ
 
 `theory.md` has the background (the model, chiral symmetry, winding number, Zak phase, edge states, disorder) and
 `derivation.md` has the derivations the code uses, including the Wilson loop and its conventions, the edge-state
-splitting, the real-space winding number and the disorder crossover. `report/technical_report.pdf` combines
-everything. The code is in `src/` (`ssh.py` is the model), tests in `tests/`, independent cross-checks in `validation/`,
+splitting, the real-space winding number and the disorder crossover.
+The code is in `src/` (`ssh.py` is the model), tests in `tests/`, independent cross-checks in `validation/`,
 a notebook in `notebooks/`, and `interactive/interactive_lab.html` is a small browser demo.
 
 To rerun everything (about 10 minutes on one core, with fixed random seeds):

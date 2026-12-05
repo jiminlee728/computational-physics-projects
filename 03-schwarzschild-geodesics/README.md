@@ -52,7 +52,8 @@ described in `writeup.md` together with all the numbers, the convergence tests a
 `theory.md` covers the metric, conserved quantities, circular orbits, precession, light bending, lensing and infall,
 and `derivation.md` has the derivations the code uses (Christoffel symbols, effective potentials, special radii,
 epicyclic frequency, the precession and deflection integrals, the strong-field limit, the lensing geometry, infall and
-the numerics). `report/technical_report.pdf` combines everything. The code is in `src/` (`geodesics.py` is the core),
+the numerics).
+The code is in `src/` (`geodesics.py` is the core),
 tests in `tests/`, independent cross-checks in `validation/`, a notebook in `notebooks/`, and
 `interactive/interactive_lab.html` is a small browser demo.
 

@@ -1,4 +1,4 @@
-"""Figures for Project 01. Every figure answers one stated question (see FIGURE_QUESTIONS)."""
+"""Figures for Project 01."""
 
 from __future__ import annotations
 
@@ -19,26 +19,6 @@ plt.rcParams.update({"font.size": 9, "axes.titlesize": 9, "axes.labelsize": 9, "
 C = ["#1f4e79", "#c0504d", "#4f8a3c", "#8064a2", "#d08a1d"]
 XL, TL, EL = "x  [$l_0$]", "t  [$m l_0^2/\\hbar$]", "E  [$\\hbar^2/m l_0^2$]"
 
-FIGURE_QUESTIONS = {
-    "free_propagation.png": "Do the two solvers reproduce the exact spreading of a free Gaussian packet?",
-    "wavefunction_components.png": "What do Re psi, Im psi, |psi| and the phase look like while the packet is "
-                                   "split by the barrier?",
-    "single_barrier_carpet.png": "How does probability density flow through and away from a single barrier?",
-    "momentum_space.png": "How does scattering redistribute the momentum distribution?",
-    "transmission_single.png": "How does finite-bandwidth packet transmission differ from the monochromatic T(E)?",
-    "packet_vs_average.png": "Does the measured packet transmission equal the bandwidth-averaged T(E), and do the "
-                             "flux and region measures agree?",
-    "double_barrier_T.png": "Where are the resonances of the double barrier, and how sharp are they?",
-    "resonance_heatmap.png": "How do resonance energies move with the well width?",
-    "bandwidth_resonance.png": "When does wavepacket transmission approach the monochromatic value at resonance?",
-    "resonance_scan.png": "How does the packet transmission line shape around a resonance depend on bandwidth?",
-    "resonance_decay.png": "Does the probability trapped between the barriers decay at the rate Gamma/hbar set by "
-                           "the resonance width?",
-    "convergence.png": "Do both solvers converge at their theoretical orders, and how does a sharp barrier limit "
-                       "spectral accuracy?",
-    "solver_comparison.png": "Do two independent discretizations give the same density and transmission?",
-    "boundary_wraparound.png": "What does a periodic grid do to outgoing waves without absorption?",
-}
 
 
 def save(fig: Any, out: Path, name: str) -> None:

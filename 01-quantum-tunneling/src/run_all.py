@@ -23,8 +23,7 @@ FIG = ROOT / "figures"
 def check(name: str, category: str, metric: str, measured: float, threshold: float, ok: bool | None = None) -> dict:
     passed = (measured <= threshold) if ok is None else ok
     return {"name": name, "category": category, "metric": metric, "measured": float(measured),
-            "threshold": float(threshold), "passed": bool(passed and np.isfinite(measured)), "executed": True,
-            "evidence_ref": "results/metrics.json"}
+            "threshold": float(threshold), "passed": bool(passed and np.isfinite(measured))}
 
 
 def dump(name: str, arrays: dict, meta: dict) -> None:
@@ -100,7 +99,6 @@ def main() -> None:
     fg.convergence(cv, FIG)
     fg.solvers(sv, FIG)
     fg.wraparound(bd, FIG)
-    (FIG / "figure_questions.json").write_text(json.dumps(fg.FIGURE_QUESTIONS, indent=1))
 
     # ------------------------------------------------------------------ metrics + checks
     sweep_dev_sampled = max(abs(r["T_flux"] - r["T_avg_sampled"]) for r in sw["runs"])

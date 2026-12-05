@@ -1,4 +1,4 @@
-"""Small public interface for testing the Metropolis sampler from outside, through the project's own code."""
+"""Thin wrapper so the tests can run the Metropolis sampler through the project code."""
 
 from __future__ import annotations
 

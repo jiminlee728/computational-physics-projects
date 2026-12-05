@@ -1,8 +1,7 @@
-"""Figures for Project 03. Every figure answers one stated question (FIGURE_QUESTIONS). G = c = M = 1."""
+"""Figures for Project 03. G = c = M = 1."""
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from typing import Any
 
@@ -19,18 +18,6 @@ plt.rcParams.update({"font.size": 9, "axes.titlesize": 9, "axes.labelsize": 9, "
                      "lines.linewidth": 1.2, "font.family": "DejaVu Sans"})
 C = ["#1f4e79", "#c0504d", "#4f8a3c", "#8064a2", "#d08a1d"]
 
-FIGURE_QUESTIONS = {
-    "effective_potentials.png": "Where are circular orbits possible, which are stable, and where is the photon sphere?",
-    "orbit_stability.png": "Do perturbed circular orbits oscillate or run away, and at the predicted rates?",
-    "precessing_orbit.png": "How does a relativistic bound orbit differ from the Newtonian ellipse with the same turning points?",
-    "precession.png": "How large is the periapsis advance, and how fast does it approach 6 pi M/p?",
-    "deflection.png": "How does the bending angle depend on the impact parameter from weak to strong field?",
-    "strong_deflection.png": "How does the bending diverge as b approaches the critical impact parameter?",
-    "ray_paths.png": "What do light rays look like near the photon sphere, and which are captured?",
-    "lensing_image.png": "What does a point mass do to the image of a background pattern?",
-    "infall.png": "What happens to a radially falling particle at r = 2M in different coordinates?",
-    "convergence.png": "Are the integrators converging at their design order, and are the invariants conserved?",
-}
 
 
 def _save(fig: Any, out: Path, name: str) -> None:
@@ -185,4 +172,3 @@ def make_all(d: dict[str, Any], out: Path) -> None:
     ax[1].plot(nu["long"]["lam"], nu["long"]["norm_err"], color=C[0], lw=0.6)
     ax[1].set(xlabel="proper time / M", ylabel="$g(u,u) + 1$", title="constraint over 20 radial periods (RK45, rtol $10^{-12}$)")
     _save(fig, out, "convergence.png")
-    (out / "figure_questions.json").write_text(json.dumps(FIGURE_QUESTIONS, indent=1))

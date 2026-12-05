@@ -1,6 +1,5 @@
-"""Small public interface to the geodesic code, so it can be tested from outside with arbitrary parameters. The
-experiments call the same
-functions, so the validated code path is the one that produced the reported results."""
+"""Thin wrapper around the geodesic code so the tests can call it with any parameters. The
+experiments call the same functions, so what gets tested is what made the results."""
 
 from __future__ import annotations
 

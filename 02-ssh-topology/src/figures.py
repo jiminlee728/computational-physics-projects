@@ -1,8 +1,7 @@
-"""Figures for Project 02. Every figure answers one stated question (FIGURE_QUESTIONS)."""
+"""Figures for Project 02."""
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from typing import Any
 
@@ -17,18 +16,6 @@ plt.rcParams.update({"font.size": 9, "axes.titlesize": 9, "axes.labelsize": 9, "
                      "lines.linewidth": 1.2, "font.family": "DejaVu Sans"})
 C = ["#1f4e79", "#c0504d", "#4f8a3c", "#8064a2", "#d08a1d"]
 
-FIGURE_QUESTIONS = {
-    "bands.png": "How do the two bands change with v/w, and where and when does the gap close?",
-    "winding_loops.png": "What distinguishes the two gapped phases if their bulk spectra are identical?",
-    "phase_diagram.png": "Which region of the (v, w) plane is topological, and do two formulas for nu agree?",
-    "zak_conventions.png": "Is the Zak phase a property of the band alone, or does it depend on conventions?",
-    "spectrum_flow.png": "How do open and periodic spectra differ as the chain is tuned through the transition?",
-    "edge_states.png": "Where do the zero modes live, on which sublattice, and how fast do they decay?",
-    "localization_length.png": "Does the edge-state decay length follow 1/ln(w/v) up to the critical point?",
-    "edge_splitting.png": "How does a finite chain lift the edge-mode degeneracy, and how large is the splitting?",
-    "disorder_spectra.png": "Which kind of disorder moves the edge modes away from zero energy?",
-    "disorder_winding.png": "Does strong chiral disorder destroy the topological phase, or is the loss a finite-size effect?",
-}
 
 
 def _save(fig: Any, out: Path, name: str) -> None:
@@ -160,4 +147,3 @@ def make_all(d: dict[str, Any], out: Path) -> None:
     ax[1].set(xlabel="$N / N^*$", ylabel="$\\langle\\nu\\rangle$", ylim=(0, 1.1), title="finite-size crossover (40 realizations)")
     ax[1].legend(frameon=False)
     _save(fig, out, "disorder_winding.png")
-    (out / "figure_questions.json").write_text(json.dumps(FIGURE_QUESTIONS, indent=1))

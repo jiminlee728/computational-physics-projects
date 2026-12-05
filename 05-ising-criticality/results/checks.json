@@ -5,9 +5,7 @@
   "metric": "max |z| of <e>, C, <|m|>, U (L=4, 6 temperatures, Metropolis and Wolff) vs exact enumeration of 2^16 states",
   "measured": 2.8502579526230547,
   "threshold": 4.0,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "detailed_balance_histogram",
@@ -15,9 +13,7 @@
   "metric": "min chi-square p-value of visited-state frequencies vs Boltzmann weights (L=3, 512 states, 4 chains)",
   "measured": 0.03151604530827879,
   "threshold": 0.001,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "onsager_energy",
@@ -25,9 +21,7 @@
   "metric": "max |z| of <e>(L=64) vs Onsager energy at 8 temperatures off T_c",
   "measured": 2.1472689616113017,
   "threshold": 4.0,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "yang_magnetization",
@@ -35,9 +29,7 @@
   "metric": "max |z| of <|m|>(L=64) vs Yang's M(T) for T < T_c",
   "measured": 1.234588655910176,
   "threshold": 4.0,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "algorithms_agree_at_tc",
@@ -45,9 +37,7 @@
   "metric": "max |z| between Metropolis and Wolff estimates of e, U, chi at T_c (L = 8..128)",
   "measured": 3.426269968246695,
   "threshold": 4.0,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "run_length",
@@ -55,9 +45,7 @@
   "metric": "min (measured sweeps / tau_int(|m|)) over all production series",
   "measured": 435.92123098953755,
   "threshold": 100.0,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "blocking_vs_tau",
@@ -65,9 +53,7 @@
   "metric": "|blocking-plateau error / (naive error * sqrt(2 tau_int)) - 1| (Metropolis, L=32, T_c)",
   "measured": 0.06321175278117541,
   "threshold": 0.25,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "critical_slowing_down",
@@ -75,9 +61,7 @@
   "metric": "z_Metropolis - z_Wolff for tau_int(|m|) at T_c, L >= 16 (must exceed 1)",
   "measured": 1.8317549042363028,
   "threshold": 1.0,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "reweighting_consistency",
@@ -85,9 +69,7 @@
   "metric": "max |z| of U reweighted from the neighbouring temperature vs simulated directly",
   "measured": 2.845197689180178,
   "threshold": 4.0,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "binder_crossing_tc",
@@ -95,9 +77,7 @@
   "metric": "|T_cross(L=64,128) - 2/ln(1+sqrt 2)| / sigma",
   "measured": 2.828912310860415,
   "threshold": 3.0,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "gamma_over_nu",
@@ -105,9 +85,7 @@
   "metric": "|gamma/nu - 7/4| - 3 sigma (fit L >= 16; allowance 0.01)",
   "measured": -0.006240257598373447,
   "threshold": 0.01,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "beta_over_nu",
@@ -115,9 +93,7 @@
   "metric": "|beta/nu - 1/8| - 3 sigma (fit L >= 16; allowance 0.01)",
   "measured": -0.004258045785661217,
   "threshold": 0.01,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "one_over_nu",
@@ -125,9 +101,7 @@
   "metric": "|1/nu - 1| - 3 sigma from the Binder slope (fit L >= 16; allowance 0.05)",
   "measured": -0.09553164334724262,
   "threshold": 0.05,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "specific_heat_log",
@@ -135,9 +109,7 @@
   "metric": "|dC/d ln L - (8/pi) K_c^2| - 3 sigma (alpha = 0; fit L >= 16; allowance 0.03)",
   "measured": -0.049290759847556945,
   "threshold": 0.03,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "rg_fixed_point",
@@ -145,9 +117,7 @@
   "metric": "max |T* - T_c| of the block-spin matching fixed points (L = 128 pairs)",
   "measured": 0.0017472627881320868,
   "threshold": 0.02,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "rg_relevant_direction",
@@ -155,9 +125,7 @@
   "metric": "min eigenvalue lambda = dT'/dT at T* (> 1: T_c is unstable)",
   "measured": 1.971151545072263,
   "threshold": 1.0,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "field_odd_symmetry",
@@ -165,9 +133,7 @@
   "metric": "max |z| of m(h) + m(-h) for T >= 2.5",
   "measured": 1.7042636648514276,
   "threshold": 4.0,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "hysteresis",
@@ -175,9 +141,7 @@
   "metric": "m at h = 0 on the descending branch minus ascending branch (T = 1.5)",
   "measured": 1.972998046875,
   "threshold": 1.0,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "hot_cold_start",
@@ -185,8 +149,6 @@
   "metric": "max |z| of late-time <e> from hot vs cold starts (T_c and T = 3, L = 64)",
   "measured": 3.8163999396090547,
   "threshold": 4.0,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  }
 ]

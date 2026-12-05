@@ -1,9 +1,0 @@
-{
- "amplitude_damping.png": "Why does the coherence of a decaying qubit vanish at half the rate of the population, and why are purity and entropy not monotonic?",
- "dephasing_T2.png": "How do energy relaxation and pure dephasing combine into the coherence time T2, and why can T2 never exceed 2 T1?",
- "rabi.png": "How do damping and dephasing turn Rabi oscillations into a mixed steady state, and how does detuning change the oscillation?",
- "entanglement.png": "Why can entanglement vanish in finite time while correlations decay smoothly, and which initial states show sudden death?",
- "complete_positivity.png": "Which generators produce completely positive maps, and how does the Choi matrix expose a generator with a negative rate?",
- "non_markovian.png": "When does a reservoir with memory make the decay rate negative, and how does information flow back into the qubit?",
- "rk4_convergence.png": "Does the RK4 integrator converge to the exact propagator at fourth order?"
-}

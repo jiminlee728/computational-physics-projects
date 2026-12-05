@@ -1,6 +1,6 @@
 """Runs experiments E1-E7 of Project 06 and writes results/experiment_results, figures/,
 results/metrics.json and results/checks.json. Configuration: PROJECT_CONFIG or configs/default.json.
-Thresholds were fixed before the production run."""
+I set the thresholds before the final run."""
 
 from __future__ import annotations
 
@@ -25,8 +25,7 @@ STEPS = ("amplitude_damping", "dephasing", "rabi", "two_qubit", "channels", "non
 def check(name: str, category: str, metric: str, measured: float, threshold: float, ok: bool | None = None) -> dict:
     passed = (measured <= threshold) if ok is None else ok
     return {"name": name, "category": category, "metric": metric, "measured": float(measured),
-            "threshold": float(threshold), "passed": bool(passed and np.isfinite(measured)), "executed": True,
-            "evidence_ref": "results/metrics.json"}
+            "threshold": float(threshold), "passed": bool(passed and np.isfinite(measured))}
 
 
 def _cplx(a):

@@ -5,9 +5,7 @@
   "metric": "max |H - H^dagger| over 31 Hamiltonians (Bloch, open, periodic, both disorder types)",
   "measured": 0.0,
   "threshold": 1e-15,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "real_space_winding_convergence",
@@ -15,9 +13,7 @@
   "metric": "|nu_real(N = 160) - 1|, clean chain v/w = 0.8 (and monotone decrease in N)",
   "measured": 3.999443998203844e-09,
   "threshold": 1e-06,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "gap_formula",
@@ -25,9 +21,7 @@
   "metric": "max |gap - 2|v - w||",
   "measured": 2.4492935982947064e-16,
   "threshold": 1e-12,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "pbc_equals_bloch",
@@ -35,9 +29,7 @@
   "metric": "max |E_PBC - E_Bloch(2 pi m / N)|",
   "measured": 2.275957200481571e-15,
   "threshold": 1e-12,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "winding_phase_formula",
@@ -45,9 +37,7 @@
   "metric": "max |nu_phase - Theta(w - v)| off the critical line",
   "measured": 1.5543122344752192e-15,
   "threshold": 1e-09,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "winding_interface",
@@ -55,9 +45,7 @@
   "metric": "grid points where interface.winding_number != Theta(w - v)",
   "measured": 0.0,
   "threshold": 0.0,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "winding_integral_formula",
@@ -65,9 +53,7 @@
   "metric": "max |nu_integral - Theta(w - v)| off the critical line",
   "measured": 1.5543122344752192e-15,
   "threshold": 1e-09,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "zak_quantized",
@@ -75,9 +61,7 @@
   "metric": "max ||gamma_basis| - pi nu|",
   "measured": 4.595643890589712e-16,
   "threshold": 1e-09,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "zak_gauge_invariant",
@@ -85,9 +69,7 @@
   "metric": "max |gamma - gamma(random gauge)| (mod 2 pi)",
   "measured": 1.4316363734707643e-15,
   "threshold": 1e-09,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "zak_cell_choice",
@@ -95,9 +77,7 @@
   "metric": "max |gamma(v,w) - gamma(w,v) - pi| (mod 2 pi)",
   "measured": 8.881784197001252e-16,
   "threshold": 1e-09,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "zak_embedding_shift",
@@ -105,9 +85,7 @@
   "metric": "max |gamma_embedded(d=1/2) - gamma_basis - pi/2| (mod 2 pi)",
   "measured": 6.432490598706546e-16,
   "threshold": 1e-09,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "chiral_symmetry_open",
@@ -115,9 +93,7 @@
   "metric": "max |Gamma H + H Gamma|",
   "measured": 0.0,
   "threshold": 1e-14,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "bulk_boundary_correspondence",
@@ -125,9 +101,7 @@
   "metric": "OBC zero-mode count != 2 nu (|v - w| > margin)",
   "measured": 0.0,
   "threshold": 0.0,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "no_zero_modes_pbc",
@@ -135,9 +109,7 @@
   "metric": "PBC zero modes away from the transition",
   "measured": 0.0,
   "threshold": 0.0,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "edge_state_analytic",
@@ -145,9 +117,7 @@
   "metric": "min overlap |<psi_L|psi_analytic>| (N = 30, v <= 0.5)",
   "measured": 0.0,
   "threshold": 1e-09,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "edge_state_sublattice",
@@ -155,9 +125,7 @@
   "metric": "1 - A-sublattice weight of the left edge state",
   "measured": 0.0,
   "threshold": 1e-12,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "localization_length",
@@ -165,9 +133,7 @@
   "metric": "max |xi_fit / (1/ln(w/v)) - 1|",
   "measured": 3.809869641990815e-09,
   "threshold": 1e-06,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "finite_size_splitting",
@@ -175,9 +141,7 @@
   "metric": "max |E_split / ((w^2-v^2)/w (v/w)^N) - 1| for N >= 24",
   "measured": 0.0024462904436624022,
   "threshold": 0.01,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "chiral_disorder_zero_modes",
@@ -185,9 +149,7 @@
   "metric": "max over realizations of min|E|, hopping disorder W <= weak_max",
   "measured": 2.583423384071304e-15,
   "threshold": 1e-10,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "chiral_disorder_spectral_symmetry",
@@ -195,9 +157,7 @@
   "metric": "max |E_i + E_{2N-1-i}|, hopping disorder (all W)",
   "measured": 3.863576125695545e-14,
   "threshold": 1e-10,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "onsite_disorder_lifts_zero_modes",
@@ -205,9 +165,7 @@
   "metric": "median min|E| with on-site disorder W = weak_max (must exceed 1e-3)",
   "measured": 0.1121912316109365,
   "threshold": 0.001,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "disordered_winding_weak",
@@ -215,9 +173,7 @@
   "metric": "max |<nu> - 1|, hopping disorder W <= weak_max",
   "measured": 0.0004867288504855072,
   "threshold": 0.01,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "disordered_winding_large_N",
@@ -225,8 +181,6 @@
   "metric": "max |<nu> - 1| for N >= 10 N* (finite-size study)",
   "measured": 0.03960517325380897,
   "threshold": 0.05,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  }
 ]

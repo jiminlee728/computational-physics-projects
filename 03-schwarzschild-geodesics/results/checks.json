@@ -5,9 +5,7 @@
   "metric": "|L_isco / (2 sqrt(3) M) - 1| (numerical search for a minimum of V)",
   "measured": 9.095213471255192e-11,
   "threshold": 1e-08,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "isco_radius",
@@ -15,9 +13,7 @@
   "metric": "|r_isco - 6M| / M (inflection point; precision ~ sqrt of dV/dr's)",
   "measured": 8.086396455464495e-05,
   "threshold": 0.001,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "photon_sphere",
@@ -25,9 +21,7 @@
   "metric": "|r_ph - 3M| / M (maximum of the null potential)",
   "measured": 3.9432768161873355e-10,
   "threshold": 1e-06,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "critical_impact_parameter",
@@ -35,9 +29,7 @@
   "metric": "|b_c / (3 sqrt(3) M) - 1|",
   "measured": 0.0,
   "threshold": 1e-10,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "marginally_bound_orbit",
@@ -45,9 +37,7 @@
   "metric": "|r_mb - 4M| / M and |L_mb - 4M| / M",
   "measured": 8.881784197001252e-16,
   "threshold": 1e-08,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "epicyclic_frequency",
@@ -55,9 +45,7 @@
   "metric": "max |omega_r,measured / omega_r - 1| (r = 7, 10, 20 M)",
   "measured": 1.0905833234930995e-05,
   "threshold": 0.001,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "unstable_growth_rate",
@@ -65,9 +53,7 @@
   "metric": "max |growth rate / sqrt(-omega_r^2) - 1| (r = 4.5, 5, 5.5 M)",
   "measured": 0.0027345962170108873,
   "threshold": 0.02,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "precession_orbit_vs_closed_form",
@@ -75,9 +61,7 @@
   "metric": "max |dphi(integrated orbit) - dphi(elliptic K)| [rad]",
   "measured": 8.668976647641102e-11,
   "threshold": 1e-07,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "precession_weak_field",
@@ -85,9 +69,7 @@
   "metric": "max |dphi / (6 pi M/p) - 1| / (10 M/p) for p >= 100 M",
   "measured": 0.4724663295692211,
   "threshold": 1.0,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "mercury_perihelion",
@@ -95,9 +77,7 @@
   "metric": "|Mercury GR precession - 42.98 arcsec/century|",
   "measured": 0.0006816467757460032,
   "threshold": 0.01,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "ray_tracing_vs_closed_form",
@@ -105,9 +85,7 @@
   "metric": "max |dphi(ray) / dphi(elliptic F) - 1|",
   "measured": 5.629037236332124e-10,
   "threshold": 1e-08,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "null_constraint",
@@ -115,9 +93,7 @@
   "metric": "max |g(k, k)| at the end of each ray",
   "measured": 2.8011904319551195e-12,
   "threshold": 1e-09,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "deflection_weak_field",
@@ -125,9 +101,7 @@
   "metric": "max |alpha b/4M - 1 - (15 pi/16) M/b| / (20 (M/b)^2) for b >= 100 M",
   "measured": 0.555531302223274,
   "threshold": 1.0,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "sun_limb_deflection",
@@ -135,9 +109,7 @@
   "metric": "|deflection at the solar limb - 1.75 arcsec|",
   "measured": 0.0012013006110507263,
   "threshold": 0.01,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "strong_deflection_slope",
@@ -145,9 +117,7 @@
   "metric": "|a + 1| in alpha = -a ln(b/b_c - 1) + b_bar",
   "measured": 7.421298591703263e-05,
   "threshold": 0.01,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "strong_deflection_intercept",
@@ -155,9 +125,7 @@
   "metric": "|b_bar - (ln(216 (7 - 4 sqrt 3)) - pi)|",
   "measured": 0.0009683940264389457,
   "threshold": 0.01,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "capture_criterion",
@@ -165,9 +133,7 @@
   "metric": "rays with b < b_c not captured, or b > b_c captured",
   "measured": 0.0,
   "threshold": 0.0,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "einstein_ring_weak_field",
@@ -175,9 +141,7 @@
   "metric": "|theta_ring / theta_E - 1| / (3 M / b_E)",
   "measured": 0.49704170208562715,
   "threshold": 1.0,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "lens_images_weak_field",
@@ -185,9 +149,7 @@
   "metric": "max |theta_image / theta_weak - 1| / (3 M / b_image)",
   "measured": 0.5737165333199962,
   "threshold": 1.0,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "relativistic_rings_ordered",
@@ -195,9 +157,7 @@
   "metric": "relativistic rings lie outside b_c and converge to it",
   "measured": 0.0,
   "threshold": 0.0,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "infall_proper_time",
@@ -205,9 +165,7 @@
   "metric": "max |tau / tau_cycloid - 1| (Schwarzschild coordinates, r > 2M)",
   "measured": 4.6207038195689165e-11,
   "threshold": 1e-08,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "infall_eddington_finkelstein",
@@ -215,9 +173,7 @@
   "metric": "max |tau / tau_cycloid - 1| through the horizon (EF)",
   "measured": 1.54207757674385e-11,
   "threshold": 1e-08,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "horizon_crossing_regular",
@@ -225,9 +181,7 @@
   "metric": "EF solution reaches r < M with finite v",
   "measured": 0.17644025729151802,
   "threshold": 1.0,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "rk4_order",
@@ -235,9 +189,7 @@
   "metric": "|observed RK4 order - 4|",
   "measured": 0.032833781864271216,
   "threshold": 0.2,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "normalization_long_orbit",
@@ -245,9 +197,7 @@
   "metric": "max |g(u, u) + 1| over 20 radial periods",
   "measured": 3.142375248899043e-12,
   "threshold": 1e-09,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  },
  {
   "name": "conserved_quantities_long_orbit",
@@ -255,8 +205,6 @@
   "metric": "max relative drift of E and L over 20 radial periods",
   "measured": 1.3129719533822026e-11,
   "threshold": 1e-09,
-  "passed": true,
-  "executed": true,
-  "evidence_ref": "results/metrics.json"
+  "passed": true
  }
 ]

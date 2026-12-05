@@ -1,6 +1,58 @@
-# Solutions to the study guide
+# Practice questions and my solutions
 
-## Conceptual questions
+While working on this I wrote down questions to make sure I actually understood each step. The questions come
+first, then my answers.
+
+## Questions
+
+### Conceptual questions
+
+1. The reference subtraction removes a term proportional to $a/\epsilon^2$. Why can a term proportional to $a$ never
+   produce a force on a plate, once the space outside the plate is included?
+2. Neumann walls have one more mode than Dirichlet walls (the $n = 0$ mode), yet the Casimir energy is the same.
+   Why? Would the same be true for a massive field?
+3. The mixed configuration repels. Using the mode-counting staircase, explain without calculation why moving the
+   staircase half a step to the right changes the sign of the remainder.
+4. The zeta-function method and the exponential cutoff agree. Give a property of the regulated energy
+   $E(\epsilon)$ that guarantees this, and describe a situation where it could fail.
+5. A sharp cutoff fails to converge. Does this mean a sharp cutoff is "wrong", or that the question it answers is
+   different? What physical feature of a real metal makes smooth regulators more appropriate?
+6. Why does float64 lose the Casimir energy at $\epsilon \approx 10^{-6}a$ in 1+1D, while the EM calculation
+   already has comparable trouble at much larger $\epsilon$?
+7. The measured Casimir force agrees with the ideal formula to within the corrections for real materials. Explain
+   why this does not measure the energy density of the vacuum.
+
+### Derivation exercises
+
+1. Derive the mixed-boundary result $+\pi/(48a)$ from the exponentially regulated sum, using
+   $\sum_{n\ge0}(n + \tfrac12)q^{n+1/2}$ written as a derivative of a geometric series.
+2. Show that $\zeta(-1, \theta) = -B_2(\theta)/2$ reproduces all four 1+1D results, and that
+   $\zeta(-1, \tfrac12) = -\tfrac12\zeta(-1)$.
+3. For a massless scalar in 1+1D at temperature $T$, write the free energy as a sum over modes of
+   $k_BT\ln(1 - e^{-\hbar\omega_n/k_BT})$ plus the zero-point part. Show that the thermal part is finite without a
+   regulator and find its leading behaviour for $a \gg \hbar c/k_BT$.
+4. Derive the TE and TM mode structure between ideal plates (derivation.md, Section 10). Show explicitly that the
+   $n = 0$ TE mode vanishes.
+5. Using the Abel-Plana formula, compute the EM energy per area without a regulator and confirm
+   $\int_0^\infty t^3/(e^{2\pi t} - 1)\,dt = 1/240$.
+
+### Computational exercises
+
+1. Add a third smooth regulator, $g(u) = 1/(1 + u^2)^2$, to `casimir.regulator`. Does Richardson extrapolation in
+   $\epsilon^2$ still work? Check the Euler-Maclaurin expansion: are all corrections even in $\epsilon$?
+2. Replace the reference continuum by $E_{\rm ref}$ computed with a different regulator from the mode sum. Plot
+   $\Delta E(\epsilon)$ and explain what you see.
+3. Implement compensated (Kahan) summation in `mode_sum` and repeat the precision study. Does it help? Why not?
+4. Compute the 1+1D Casimir energy for a massive field, $\omega_n = \sqrt{(n\pi/a)^2 + m^2}$, with the
+   exponential regulator. How does $\Delta E$ behave for $ma \gg 1$? (The reference continuum must use the massive
+   dispersion relation.)
+5. In the interactive lab, set the arithmetic to float32 and find the smallest $\epsilon/a$ at which the
+   Dirichlet result is still correct to 1%. Compare with the estimate $2^{-24}a/(2\pi\epsilon^2) = 0.01\pi/24$.
+
+
+## Solutions
+
+### Conceptual questions
 
 **1.** Let the plate sit at $a$ inside a large box of length $L$. The inside region has length $a$ and the outside
 region $L - a$. A term $\rho\cdot(\text{length})$ contributes $\rho a + \rho(L - a) = \rho L$ to the total energy,
@@ -40,7 +92,7 @@ not depend on the plate positions. The same force follows from the retarded van 
 plates' charges, which vanishes as $\alpha \to 0$ (Jaffe 2005). The agreement with experiment therefore tests the
 response of the plates to field fluctuations, not the value of the vacuum energy density.
 
-## Derivation exercises
+### Derivation exercises
 
 **1.** With $y = \epsilon\pi/a$, $\sum_{n\ge0}(n+\tfrac12)e^{-(n+1/2)y} = -\frac{d}{dy}\sum e^{-(n+1/2)y}
 = -\frac{d}{dy}\frac{1}{2\sinh(y/2)} = \frac{\cosh(y/2)}{4\sinh^2(y/2)}$. Multiply by $\pi/(2a)$ and expand,
@@ -81,7 +133,7 @@ With $\int_0^\infty t^3/(e^{2\pi t}-1)dt = \Gamma(4)\zeta(4)/(2\pi)^4 = 6\cdot(\
 $-\pi^2/(720a^3)$. The $\tfrac12F(0)$ term of Abel-Plana cancels against the half weight of the $n = 0$ mode.
 `validation/check_independent.py` evaluates the same integral by quadrature.
 
-## Computational exercises
+### Computational exercises
 
 **1.** $g(u) = (1 + u^2)^{-2}$ is even in $u$, so $F(x) = \tfrac12 m c_0 x\,g(\epsilon c_0 x)$ is odd in $x$ and all
 its even derivatives at 0 vanish. The Euler-Maclaurin corrections are again even in $\epsilon$, and Richardson in

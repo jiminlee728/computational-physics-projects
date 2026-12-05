@@ -139,7 +139,7 @@ enough samples. I raised it to 200 realizations (standard error about 0.007), ch
 and left $N$, the method and the threshold alone. The rerun gave 0.040. I also tried building $Q$ by polar
 decomposition, in case sign ambiguities of near-zero eigenvalues were the problem, but it didn't change anything, so I
 kept the original method. At the same time I changed the experiments to call everything through `src/interface.py`, so
-the code that gets tested from outside is the same code that produced the results.
+the code the tests check is the same code that produced the results.
 
 ## Cross-checks
 
